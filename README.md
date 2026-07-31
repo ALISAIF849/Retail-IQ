@@ -8,14 +8,14 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 3 in progress** — ETL pipeline.
+🚧 **Sprint 4 in progress** — advanced SQL analytics.
 
 | Sprint | Area | Status |
 |---|---|---|
 | 1 | Repository foundation & environment setup | ✅ Done |
 | 2 | PostgreSQL data warehouse (star schema) | ✅ Done |
-| 3 | ETL pipeline | 🚧 In progress |
-| 4 | Advanced SQL analytics | ⬜ Not started |
+| 3 | ETL pipeline | ✅ Done |
+| 4 | Advanced SQL analytics | 🚧 In progress |
 | 5 | Power BI dashboards | ⬜ Not started |
 | 6 | Machine learning models | ⬜ Not started |
 | 7 | FastAPI backend | ⬜ Not started |
@@ -84,6 +84,9 @@ psql -h localhost -p 5433 -U retailiq -d retailiq -f database/run_all.sql
 
 # 5. Run the ETL pipeline to load sample source data (Sprint 3+)
 python -m etl.run_etl --full-refresh
+
+# 6. Build the analytics layer: views, materialized views, functions, triggers (Sprint 4+)
+psql -h localhost -p 5433 -U retailiq -d retailiq -f analytics/sql/run_all.sql
 ```
 
 ## Configuration
