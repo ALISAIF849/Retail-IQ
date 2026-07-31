@@ -1,0 +1,17 @@
+# --- Sprint 1: configuration, logging, tooling, testing ---
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+python-dotenv>=1.0,<2
+
+pytest>=8.2,<9
+pytest-cov>=5.0,<6
+
+black>=24.4,<25
+isort>=5.13,<6
+flake8>=7.0,<8
+pre-commit>=3.7,<4
+
+# Later sprints will append: sqlalchemy/psycopg2 (Sprint 2), pandas (Sprint 3),
+# fastapi/uvicorn (Sprint 7), scikit-learn (Sprint 6), langchain (Sprint 8), etc.
+# Kept out until the sprint that needs them, so requirements.txt always reflects
+# what the codebase actually uses.

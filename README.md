@@ -1,0 +1,101 @@
+# RetailIQ
+
+**AI-Powered Enterprise Retail Intelligence Platform**
+
+RetailIQ ingests raw retail data, models it into a PostgreSQL data warehouse, runs it through an ETL pipeline, exposes it through advanced SQL analytics and Power BI dashboards, trains machine learning models on top of it, serves everything through a FastAPI backend, and lets business users ask questions in plain English through an AI assistant (LangChain + RAG).
+
+This repository is built incrementally, sprint by sprint, as it would be inside a real data engineering team. See [`docs/architecture.md`](docs/architecture.md) for the full roadmap and system design.
+
+## Status
+
+🚧 **Sprint 1 in progress** — repository foundation, configuration management, logging, and tooling standards.
+
+| Sprint | Area | Status |
+|---|---|---|
+| 1 | Repository foundation & environment setup | 🚧 In progress |
+| 2 | PostgreSQL data warehouse (star schema) | ⬜ Not started |
+| 3 | ETL pipeline | ⬜ Not started |
+| 4 | Advanced SQL analytics | ⬜ Not started |
+| 5 | Power BI dashboards | ⬜ Not started |
+| 6 | Machine learning models | ⬜ Not started |
+| 7 | FastAPI backend | ⬜ Not started |
+| 8 | AI assistant (LangChain / RAG) | ⬜ Not started |
+| 9 | Testing hardening | ⬜ Not started |
+| 10 | Docker & CI/CD | ⬜ Not started |
+| 11 | Deployment & monitoring | ⬜ Not started |
+
+## Tech stack
+
+- **Language:** Python 3.10+
+- **Database:** PostgreSQL 16
+- **API:** FastAPI
+- **BI:** Power BI
+- **ML:** scikit-learn, pandas
+- **AI:** LangChain, FAISS
+- **Config/env:** pydantic-settings, python-dotenv
+- **Testing:** pytest, pytest-cov
+- **Tooling:** black, isort, flake8, pre-commit
+- **Containerization:** Docker, Docker Compose
+- **CI/CD:** GitHub Actions
+
+## Repository structure
+
+```
+RetailIQ/
+├── docs/            # Architecture, ERDs, diagrams, sprint documentation
+├── database/        # DDL, migrations, seed data, warehouse schema
+├── etl/             # Extraction, transformation, loading pipelines
+├── analytics/        # SQL views, stored procedures, business queries
+├── dashboard/        # Power BI (.pbix) files and exports
+├── ml/              # Feature engineering, training, evaluation, model artifacts
+├── api/             # FastAPI application (routers, schemas, services)
+├── ai/              # LangChain agents, RAG pipeline, prompt templates
+├── tests/           # Unit and integration tests (mirrors package layout)
+├── configs/         # Centralized configuration & logging setup
+├── docker/          # Dockerfiles per service
+├── scripts/         # Developer setup / operational scripts
+├── monitoring/      # Observability configuration (added in Sprint 11)
+├── logs/            # Runtime log output (git-ignored, folder tracked)
+└── .github/         # CI workflows
+```
+
+## Getting started (development environment)
+
+**Prerequisites:** Python 3.10+, Git. (PostgreSQL and Docker are introduced in Sprint 2 — not required yet.)
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/ALISAIF849/Retail-IQ.git
+cd Retail-IQ
+
+# 2. Run the setup script (creates venv, installs deps, copies .env)
+# Windows (PowerShell):
+./scripts/setup_dev_env.ps1
+# macOS/Linux:
+./scripts/setup_dev_env.sh
+
+# 3. Run the test suite
+pytest
+```
+
+## Configuration
+
+All configuration is environment-driven — see [`.env.example`](.env.example) for the full list of variables and [`configs/settings.py`](configs/settings.py) for how they're loaded and validated. Never commit a real `.env` file.
+
+## Code quality
+
+Formatting/linting are enforced automatically, not left to reviewer discretion:
+
+```bash
+pre-commit install   # one-time, runs black/isort/flake8 on every commit
+black . && isort . && flake8 .   # or run manually
+pytest --cov          # run tests with coverage
+```
+
+## Contributing / branching
+
+This project uses **GitHub Flow**: each sprint (or unit of work) is developed on a short-lived branch off `main` (e.g. `sprint-1/repo-foundation`), then merged via pull request once tests and linting pass. `main` is always deployable.
+
+## License
+
+Educational / portfolio project. License to be finalized before public release.
