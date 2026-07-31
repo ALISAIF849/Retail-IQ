@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to RetailIQ are recorded here, one entry per sprint. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet cut version-numbered releases (see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)), so entries are grouped by sprint instead.
+
+## Sprint 10 — Production Readiness
+
+- Added GitHub Actions CI (`.github/workflows/ci.yml`): formatting (black), import order (isort), linting (flake8), and the full test suite (unit + live-DB integration) against a real Postgres service container — schema, ETL load, and analytics layer all rebuilt from scratch on every run. A separate job validates `docker/api/Dockerfile` still builds.
+- Added `docs/API.md` (static endpoint reference alongside the live Swagger/ReDoc docs), `docs/RELEASE_CHECKLIST.md`, and `docs/screenshots/` (placeholders — see its README for what to capture).
+- Expanded `docs/architecture.md` with deployment-topology and CI-pipeline diagrams, and corrected the sprint roadmap table to match what was actually built (Sprints 9/10 were reordered from the original 11-sprint plan).
+- Professional pass on the root `README.md`: badges, table of contents, and links to every module's documentation in one place.
+
+## Sprint 9 — Containerization & Deployment
+
+- Added `docker/api/Dockerfile` (multi-stage build, non-root user, stdlib-based `HEALTHCHECK`) and a scoped `docker/api/requirements.txt`.
+- Extended `docker-compose.yml` with the `api` service; added `docker-compose.override.yml` (dev live-reload, auto-loaded) and `docker-compose.prod.yml` (production overrides, applied explicitly).
+- Added a production-safety guard to `configs/settings.py`: refuses to start with `ENVIRONMENT=production` if `SECRET_KEY`/`POSTGRES_PASSWORD` are still their development defaults.
+- Added `docker/DEPLOYMENT.md`.
+- **Real bug found:** `env_file`-sourced values aren't affected by shell-exported variables, unlike Compose's `${VAR}` interpolation — a shell-exported `POSTGRES_PASSWORD` was reaching the `postgres` service but silently not the `api` service. Fixed by declaring both secrets as `${VAR:?...}` explicitly in `docker-compose.prod.yml`.
+
+## Sprint 8 — AI Assistant
+
+- Added `ai/`: natural-language-to-SQL (schema introspection + FAISS/TF-IDF retrieval over Sprint 4's 57 canned queries + Claude via the official `anthropic` SDK), business insight generation, multi-section report generation, and conversation memory. LangChain supplies prompt templates and message types; the model call itself goes through the Anthropic SDK directly (see `ai/README.md` for why).
+- `ai/sql_guard.py` enforces that any LLM-generated SQL is a single read-only statement before it can ever execute — no bypass.
+- Live-validated schema introspection and the full NL-to-SQL pipeline (LLM call stubbed — no key was available in this environment) against the real warehouse.
+
+## Sprint 7 — FastAPI Backend
+
+- Added `api/`: Clean Architecture (routers → services → repositories → SQLAlchemy ORM), JWT authentication, CRUD for products/customers/stores, read-only reporting endpoints over the analytics layer, Swagger/ReDoc docs.
+- **Real bugs found:** all four ORM models were missing `server_default` on `created_at`/`updated_at` columns (sent explicit `NULL`, violating `NOT NULL`); `sp_close_store`'s internal `COMMIT` needed a separate autocommit-isolation connection when called from an ORM `Session`.
+
+## Sprint 6 — Machine Learning Module
+
+- Added `ml/`: demand forecasting (RandomForest vs. naive baseline), churn prediction (LogisticRegression, Leave-One-Out CV), customer segmentation (KMeans on RFM features), and a recommendation engine (item-item collaborative filtering, leave-one-out Hit Rate@K).
+- Every model degrades gracefully (`InsufficientDataError`, skip-not-crash) given this project's genuinely small sample data — documented honestly in `ml/README.md` rather than hidden.
+
+## Sprint 5 — Power BI Dashboards
+
+- Added `dashboard/`: Power BI Project (`.pbip`) semantic model over the analytics layer, with Executive, Sales, Customer, Inventory, Supplier, and Finance dashboards — DAX measures, drill-through, KPIs, tooltips, bookmarks, dynamic filters.
+
+## Sprint 4 — Advanced SQL Analytics
+
+- Added `analytics/sql/`: views, materialized views, stored procedures/functions, triggers, and 57 curated business queries (window functions, CTEs including a recursive one, executive KPIs) organized by theme.
+
+## Sprint 3 — ETL Pipeline
+
+- Added `etl/`: extract (CSV) → clean → validate → transform → load, using SQLAlchemy Core for bulk upsert, with incremental-load watermarking and Pydantic-based validation mirroring the warehouse's own constraints.
+
+## Sprint 2 — PostgreSQL Data Warehouse
+
+- Added `database/`: star schema (dimension + fact tables), SCD Type 2 on `dim_customer`, naming conventions, indexes, table comments, seed data.
+
+## Sprint 1 — Repository Foundation
+
+- Repository structure, `configs/settings.py` (pydantic-settings, fail-fast validation), `configs/logging_config.py` (console + rotating file handlers), tooling (black/isort/flake8/pre-commit), initial GitHub Actions lint workflow.

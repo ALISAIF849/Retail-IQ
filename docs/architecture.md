@@ -50,6 +50,44 @@ flowchart LR
 
 Everything is instrumented with centralized **logging** and **configuration management** (Sprint 1, this sprint) so that every later component behaves consistently instead of each module inventing its own env-var handling or print-statement logging.
 
+### 2.1 Deployment topology (Sprint 9)
+
+```mermaid
+flowchart LR
+    subgraph Host["Developer / server host"]
+        ENV[".env — never committed"]
+    end
+
+    subgraph Compose["Docker Compose network"]
+        API["api service\ndocker/api/Dockerfile\nnon-root, healthcheck"]
+        PG[("postgres service\nofficial postgres:16-alpine\nnamed volume: pgdata")]
+        API -->|"POSTGRES_HOST=postgres\nPOSTGRES_PORT=5432"| PG
+    end
+
+    ENV -.->|env_file| API
+    ENV -.->|"${VAR} interpolation"| PG
+    Client(["Client / browser"]) -->|":8000"| API
+    Ops(["psql, backups"]) -->|":5433 (published)"| PG
+```
+
+Base `docker-compose.yml` is safe-by-default for both dev and prod. `docker-compose.override.yml` (auto-loaded) adds dev-only bind mounts and `--reload`; `docker-compose.prod.yml` (applied with an explicit `-f`, which skips the override file) adds multi-worker `uvicorn` and requires real secrets via `${VAR:?...}`. See [`docker/DEPLOYMENT.md`](../docker/DEPLOYMENT.md) for the full guide, including a real bug this design found (`env_file` vs. shell-exported variables resolving inconsistently across the two services).
+
+### 2.2 CI pipeline (Sprint 10)
+
+```mermaid
+flowchart LR
+    PUSH(["push / pull_request"]) --> FMT["black / isort\n(format + import order)"]
+    FMT --> LINT["flake8"]
+    LINT --> SCHEMA["Build warehouse schema\n(database/run_all.sql)\nagainst a Postgres\nservice container"]
+    SCHEMA --> ETL["Load sample data\n(python -m etl.run_etl)"]
+    ETL --> ANALYTICS["Build analytics layer\n(analytics/sql/run_all.sql)"]
+    ANALYTICS --> TEST["pytest --cov\n(unit + live-DB integration)"]
+    TEST --> COV["Upload coverage.xml\nas a build artifact"]
+    PUSH --> DOCKER["docker build\n(docker/api/Dockerfile)"]
+```
+
+The pipeline validates against a **real** Postgres service container end-to-end (schema build → ETL load → analytics build → full test suite), not a mocked database — the same "validate against real infrastructure" philosophy every module's README documents, applied to CI itself. The Docker build check runs independently, so a broken `Dockerfile` fails the workflow even if the Python test suite is green.
+
 ## 3. Sprint roadmap and dependency rationale
 
 | # | Sprint | Why it must come at this point |
@@ -62,9 +100,10 @@ Everything is instrumented with centralized **logging** and **configuration mana
 | 6 | ML models | Needs clean, validated historical data (3) and often reuses SQL feature queries (4). |
 | 7 | FastAPI | Exposes the warehouse (2/4) and ML models (6) to external consumers — needs both to exist first. |
 | 8 | AI assistant | The SQL agent needs a safe, documented schema (2/4) and ideally sits behind the API layer (7) for auth/rate-limiting. |
-| 9 | Testing hardening | Tests are written alongside every sprint, but this sprint formalizes coverage targets and integration suites across the whole system. |
-| 10 | Docker/CI-CD | Containerizing an incomplete system produces false confidence; we containerize once the API (7) exists as the thing being shipped. |
-| 11 | Deployment/monitoring | Final step — nothing to deploy or monitor before 10. |
+| 9 | Containerization & deployment | Containerizing an incomplete system produces false confidence; we containerize once the API (7) exists as the thing being shipped. |
+| 10 | Production readiness (CI/CD, docs, release checklist) | CI enforces the quality bar every prior sprint held informally (formatting, linting, tests, real-infra validation) on every future change, and this sprint's documentation is what actually lets someone else pick the project up. |
+
+Monitoring/observability (structured metrics, alerting, dashboards beyond application logs) remains a known gap after this sprint — see [`docs/RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) for what's explicitly deferred and why.
 
 ## 4. Design decisions made in Sprint 1
 
