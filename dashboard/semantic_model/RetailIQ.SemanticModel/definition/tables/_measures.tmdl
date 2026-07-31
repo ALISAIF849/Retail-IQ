@@ -1,0 +1,86 @@
+table _Measures
+	lineageTag: c5000000-0000-4000-8000-000000000001
+	// Disconnected "folder" table — hosts cross-cutting measures that don't
+	// naturally belong to a single fact table (time intelligence, customer
+	// counts spanning dim_customer/fact_sales, KPI targets). A common,
+	// deliberate Power BI pattern: keeps the field list from scattering
+	// unrelated measures across tables just because of where they happen to
+	// physically compute from.
+
+	measure 'Total Customers' = COUNTROWS ( dim_customer )
+		formatString: #,0
+		lineageTag: c5000000-0000-4000-8000-000000000101
+
+	measure 'Customers With Orders' = DISTINCTCOUNT ( fact_sales[customer_key] )
+		formatString: #,0
+		lineageTag: c5000000-0000-4000-8000-000000000102
+
+	measure 'Customer Lifetime Value (Avg)' = DIVIDE ( [Total Revenue], [Customers With Orders] )
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-000000000103
+
+	measure 'New Customers' = CALCULATE ( DISTINCTCOUNT ( dim_customer[customer_key] ), FILTER ( dim_customer, dim_customer[registration_date] >= MIN ( dim_date[Date] ) && dim_customer[registration_date] <= MAX ( dim_date[Date] ) ) )
+		formatString: #,0
+		lineageTag: c5000000-0000-4000-8000-000000000104
+
+	measure 'Revenue PY' = CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-000000000105
+
+	measure 'Revenue YoY %' = DIVIDE ( [Total Revenue] - [Revenue PY], [Revenue PY] )
+		formatString: 0.0%
+		lineageTag: c5000000-0000-4000-8000-000000000106
+
+	measure 'Revenue MTD' = TOTALMTD ( [Total Revenue], dim_date[Date] )
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-000000000107
+
+	measure 'Revenue YTD' = TOTALYTD ( [Total Revenue], dim_date[Date] )
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-000000000108
+
+	measure 'Revenue Prior Month' = CALCULATE ( [Total Revenue], DATEADD ( dim_date[Date], -1, MONTH ) )
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-000000000109
+
+	measure 'Revenue MoM %' = DIVIDE ( [Total Revenue] - [Revenue Prior Month], [Revenue Prior Month] )
+		formatString: 0.0%
+		lineageTag: c5000000-0000-4000-8000-00000000010a
+
+	measure 'Revenue Rolling 3-Month Avg' = AVERAGEX ( DATESINPERIOD ( dim_date[Date], MAX ( dim_date[Date] ), -3, MONTH ), [Total Revenue] )
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-00000000010b
+
+	measure 'Revenue Target (10% YoY Growth)' = [Revenue PY] * 1.1
+		formatString: \$#,0.00
+		lineageTag: c5000000-0000-4000-8000-00000000010c
+
+	measure 'Gross Margin % Target' = 0.35
+		formatString: 0.0%
+		lineageTag: c5000000-0000-4000-8000-00000000010d
+
+	measure 'Total Suppliers' = COUNTROWS ( dim_supplier )
+		formatString: #,0
+		lineageTag: c5000000-0000-4000-8000-00000000010e
+
+	measure 'Avg Supplier Lead Time (Days)' = AVERAGE ( dim_supplier[lead_time_days] )
+		formatString: #,0.0
+		lineageTag: c5000000-0000-4000-8000-00000000010f
+
+	column Column1
+		dataType: string
+		isHidden
+		sourceColumn: Column1
+		summarizeBy: none
+		lineageTag: c5000000-0000-4000-8000-000000000002
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Source = Table.FromRows({{""}}, {"Column1"})
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,117 @@
+table dim_customer
+	lineageTag: b2000000-0000-4000-8000-000000000001
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: customer_key
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000002
+
+	column customer_id
+		dataType: string
+		sourceColumn: customer_id
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000003
+
+	column first_name
+		dataType: string
+		sourceColumn: first_name
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000004
+
+	column last_name
+		dataType: string
+		sourceColumn: last_name
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000005
+
+	column email
+		dataType: string
+		sourceColumn: email
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000006
+
+	column phone
+		dataType: string
+		sourceColumn: phone
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000007
+
+	column gender
+		dataType: string
+		sourceColumn: gender
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000008
+
+	column birth_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: birth_date
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000009
+
+	column loyalty_tier
+		dataType: string
+		sourceColumn: loyalty_tier
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-00000000000a
+
+	column address_line1
+		dataType: string
+		sourceColumn: address_line1
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-00000000000b
+
+	column city
+		dataType: string
+		sourceColumn: city
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-00000000000c
+
+	column state
+		dataType: string
+		sourceColumn: state
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-00000000000d
+
+	column postal_code
+		dataType: string
+		sourceColumn: postal_code
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-00000000000e
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-00000000000f
+
+	column registration_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: registration_date
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000010
+
+	column is_active
+		dataType: boolean
+		sourceColumn: is_active
+		summarizeBy: none
+		lineageTag: b2000000-0000-4000-8000-000000000011
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					dim_customer = retailiq{[Name="dim_customer"]}[Data],
+					#"Filtered Current" = Table.SelectRows(dim_customer, each [is_current] = true),
+					#"Removed SCD2 Columns" = Table.RemoveColumns(#"Filtered Current",
+						{"effective_date", "expiry_date", "is_current", "created_at", "updated_at"})
+				in
+					#"Removed SCD2 Columns"
+
+	annotation PBI_ResultType = Table
+

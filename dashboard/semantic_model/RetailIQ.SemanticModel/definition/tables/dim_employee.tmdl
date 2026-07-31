@@ -1,0 +1,104 @@
+table dim_employee
+	lineageTag: b6000000-0000-4000-8000-000000000001
+
+	column employee_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: employee_key
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000002
+
+	column employee_id
+		dataType: string
+		sourceColumn: employee_id
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000003
+
+	column first_name
+		dataType: string
+		sourceColumn: first_name
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000004
+
+	column last_name
+		dataType: string
+		sourceColumn: last_name
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000005
+
+	column email
+		dataType: string
+		sourceColumn: email
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000006
+
+	column phone
+		dataType: string
+		sourceColumn: phone
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000007
+
+	column job_title
+		dataType: string
+		sourceColumn: job_title
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000008
+
+	column department
+		dataType: string
+		sourceColumn: department
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-000000000009
+
+	column store_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: store_key
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-00000000000a
+
+	column manager_employee_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: manager_employee_key
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-00000000000b
+		// Deliberately NOT modeled as a self-relationship — see
+		// dashboard/README.md. Use vw_employee_hierarchy (Sprint 4) directly
+		// if an org-chart visual is needed; it already flattens depth and
+		// management_chain, which is simpler and safer than a DAX PATH()
+		// parent-child hierarchy over a self-relationship.
+
+	column hire_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: hire_date
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-00000000000c
+
+	column termination_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: termination_date
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-00000000000d
+
+	column is_active
+		dataType: boolean
+		sourceColumn: is_active
+		summarizeBy: none
+		lineageTag: b6000000-0000-4000-8000-00000000000e
+
+	partition dim_employee = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					dim_employee = retailiq{[Name="dim_employee"]}[Data],
+					#"Removed Audit Columns" = Table.RemoveColumns(dim_employee, {"created_at"})
+				in
+					#"Removed Audit Columns"
+
+	annotation PBI_ResultType = Table
+

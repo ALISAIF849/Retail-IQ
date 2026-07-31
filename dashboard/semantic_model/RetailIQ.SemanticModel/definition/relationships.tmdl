@@ -1,0 +1,77 @@
+// Star schema relationships — every dimension is the "one" side, every fact
+// table the "many" side, single-direction filtering (dim -> fact), which is
+// the Power BI default and the correct choice here: it matches how the
+// warehouse itself is modeled (Sprint 2) and avoids the ambiguous-filter-
+// path problems bidirectional filtering causes once more than one fact
+// table is in the model.
+//
+// NOT modeled: dim_employee[manager_employee_key] -> dim_employee[employee_key]
+// (self-relationship) and fact_returns[original_sales_key] -> fact_sales[sales_key]
+// (fact-to-fact) — see dashboard/README.md for why both are deliberately
+// left out of the relationship graph rather than added and marked inactive.
+
+relationship rel-date-sales
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship rel-date-returns
+	fromColumn: fact_returns.date_key
+	toColumn: dim_date.date_key
+
+relationship rel-date-inventory
+	fromColumn: fact_inventory.date_key
+	toColumn: dim_date.date_key
+
+relationship rel-customer-sales
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship rel-customer-returns
+	fromColumn: fact_returns.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship rel-customer-rfm
+	fromCardinality: one
+	fromColumn: mv_customer_rfm.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship rel-product-sales
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key
+
+relationship rel-product-returns
+	fromColumn: fact_returns.product_key
+	toColumn: dim_product.product_key
+
+relationship rel-product-inventory
+	fromColumn: fact_inventory.product_key
+	toColumn: dim_product.product_key
+
+relationship rel-store-sales
+	fromColumn: fact_sales.store_key
+	toColumn: dim_store.store_key
+
+relationship rel-store-returns
+	fromColumn: fact_returns.store_key
+	toColumn: dim_store.store_key
+
+relationship rel-store-inventory
+	fromColumn: fact_inventory.store_key
+	toColumn: dim_store.store_key
+
+relationship rel-store-employee
+	fromColumn: dim_employee.store_key
+	toColumn: dim_store.store_key
+
+relationship rel-supplier-inventory
+	fromColumn: fact_inventory.supplier_key
+	toColumn: dim_supplier.supplier_key
+
+relationship rel-employee-sales
+	fromColumn: fact_sales.employee_key
+	toColumn: dim_employee.employee_key
+
+relationship rel-employee-returns
+	fromColumn: fact_returns.employee_key
+	toColumn: dim_employee.employee_key
+

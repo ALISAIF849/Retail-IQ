@@ -1,0 +1,12 @@
+expression PGServer = "localhost:5433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a1b2c3d4-0001-4000-8000-000000000001
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+expression PGDatabase = "retailiq" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a1b2c3d4-0001-4000-8000-000000000002
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+

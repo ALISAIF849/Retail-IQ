@@ -1,0 +1,111 @@
+table fact_returns
+	lineageTag: c2000000-0000-4000-8000-000000000001
+
+	measure 'Total Returns' = DISTINCTCOUNT ( fact_returns[return_id] )
+		formatString: #,0
+		lineageTag: c2000000-0000-4000-8000-000000000101
+
+	measure 'Units Returned' = SUM ( fact_returns[quantity_returned] )
+		formatString: #,0
+		lineageTag: c2000000-0000-4000-8000-000000000102
+
+	measure 'Total Refunded' = SUM ( fact_returns[refund_amount] )
+		formatString: \$#,0.00
+		lineageTag: c2000000-0000-4000-8000-000000000103
+
+	measure 'Return Rate %' = DIVIDE ( [Units Returned], [Total Units Sold] )
+		formatString: 0.0%
+		lineageTag: c2000000-0000-4000-8000-000000000104
+
+	measure 'Net Revenue After Returns' = [Total Invoiced Amount] - [Total Refunded]
+		formatString: \$#,0.00
+		lineageTag: c2000000-0000-4000-8000-000000000105
+
+	column return_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: return_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000002
+
+	column return_id
+		dataType: string
+		sourceColumn: return_id
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000003
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: date_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000004
+
+	column original_sales_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: original_sales_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000005
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: customer_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000006
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: product_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000007
+
+	column store_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: store_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000008
+
+	column employee_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: employee_key
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-000000000009
+
+	column quantity_returned
+		dataType: int64
+		formatString: 0
+		sourceColumn: quantity_returned
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-00000000000a
+
+	column refund_amount
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: refund_amount
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-00000000000b
+
+	column return_reason
+		dataType: string
+		sourceColumn: return_reason
+		summarizeBy: none
+		lineageTag: c2000000-0000-4000-8000-00000000000c
+
+	partition fact_returns = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					fact_returns = retailiq{[Name="fact_returns"]}[Data],
+					#"Removed Audit Columns" = Table.RemoveColumns(fact_returns, {"created_at"})
+				in
+					#"Removed Audit Columns"
+
+	annotation PBI_ResultType = Table
+

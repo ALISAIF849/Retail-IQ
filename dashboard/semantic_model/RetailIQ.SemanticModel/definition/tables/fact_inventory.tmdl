@@ -1,0 +1,110 @@
+table fact_inventory
+	lineageTag: c3000000-0000-4000-8000-000000000001
+
+	measure 'Total Stock On Hand' = SUM ( fact_inventory[quantity_on_hand] )
+		formatString: #,0
+		lineageTag: c3000000-0000-4000-8000-000000000101
+
+	measure 'Total Stock Value' = SUM ( fact_inventory[stock_value] )
+		formatString: \$#,0.00
+		lineageTag: c3000000-0000-4000-8000-000000000102
+
+	measure 'Products Below Reorder' = CALCULATE ( DISTINCTCOUNT ( fact_inventory[product_key] ), FILTER ( fact_inventory, fact_inventory[quantity_on_hand] < fact_inventory[reorder_level] ) )
+		formatString: #,0
+		lineageTag: c3000000-0000-4000-8000-000000000103
+
+	measure 'Avg Daily Sales Rate' = DIVIDE ( [Total Units Sold], 30 )
+		formatString: #,0.0
+		lineageTag: c3000000-0000-4000-8000-000000000104
+
+	measure 'Inventory Turnover Ratio' = DIVIDE ( [Total Units Sold], [Total Stock On Hand] )
+		formatString: 0.00
+		lineageTag: c3000000-0000-4000-8000-000000000105
+
+	measure 'Days Of Supply' = DIVIDE ( [Total Stock On Hand], [Avg Daily Sales Rate] )
+		formatString: #,0
+		lineageTag: c3000000-0000-4000-8000-000000000106
+
+	column inventory_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: inventory_key
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000002
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: date_key
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000003
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: product_key
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000004
+
+	column store_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: store_key
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000005
+
+	column supplier_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: supplier_key
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000006
+
+	column quantity_on_hand
+		dataType: int64
+		formatString: 0
+		sourceColumn: quantity_on_hand
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000007
+
+	column quantity_on_order
+		dataType: int64
+		formatString: 0
+		sourceColumn: quantity_on_order
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000008
+
+	column reorder_level
+		dataType: int64
+		formatString: 0
+		sourceColumn: reorder_level
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-000000000009
+
+	column unit_cost
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: unit_cost
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-00000000000a
+
+	column stock_value
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: stock_value
+		summarizeBy: none
+		lineageTag: c3000000-0000-4000-8000-00000000000b
+
+	partition fact_inventory = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					fact_inventory = retailiq{[Name="fact_inventory"]}[Data],
+					#"Removed Audit Columns" = Table.RemoveColumns(fact_inventory, {"created_at"})
+				in
+					#"Removed Audit Columns"
+
+	annotation PBI_ResultType = Table
+

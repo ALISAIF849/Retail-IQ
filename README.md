@@ -8,15 +8,15 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 4 in progress** — advanced SQL analytics.
+🚧 **Sprint 5 in progress** — Power BI dashboards.
 
 | Sprint | Area | Status |
 |---|---|---|
 | 1 | Repository foundation & environment setup | ✅ Done |
 | 2 | PostgreSQL data warehouse (star schema) | ✅ Done |
 | 3 | ETL pipeline | ✅ Done |
-| 4 | Advanced SQL analytics | 🚧 In progress |
-| 5 | Power BI dashboards | ⬜ Not started |
+| 4 | Advanced SQL analytics | ✅ Done |
+| 5 | Power BI dashboards | 🚧 In progress — see [`dashboard/SETUP.md`](dashboard/SETUP.md) for a scoping note |
 | 6 | Machine learning models | ⬜ Not started |
 | 7 | FastAPI backend | ⬜ Not started |
 | 8 | AI assistant (LangChain / RAG) | ⬜ Not started |
@@ -47,7 +47,7 @@ RetailIQ/
 ├── database/        # DDL, migrations, seed data, warehouse schema
 ├── etl/             # Extraction, transformation, loading pipelines
 ├── analytics/        # SQL views, stored procedures, business queries
-├── dashboard/        # Power BI (.pbix) files and exports
+├── dashboard/        # Power BI semantic model (TMDL), DAX/M source, dashboard specs
 ├── ml/              # Feature engineering, training, evaluation, model artifacts
 ├── api/             # FastAPI application (routers, schemas, services)
 ├── ai/              # LangChain agents, RAG pipeline, prompt templates

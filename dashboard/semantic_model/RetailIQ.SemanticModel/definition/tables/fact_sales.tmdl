@@ -1,0 +1,160 @@
+table fact_sales
+	lineageTag: c1000000-0000-4000-8000-000000000001
+
+	measure 'Total Revenue' = SUM ( fact_sales[total_amount] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000101
+
+	measure 'Total Orders' = DISTINCTCOUNT ( fact_sales[sale_id] )
+		formatString: #,0
+		lineageTag: c1000000-0000-4000-8000-000000000102
+
+	measure 'Total Units Sold' = SUM ( fact_sales[quantity_sold] )
+		formatString: #,0
+		lineageTag: c1000000-0000-4000-8000-000000000103
+
+	measure 'Average Order Value' = DIVIDE ( [Total Revenue], [Total Orders] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000104
+
+	measure 'Gross Sales' = SUMX ( fact_sales, fact_sales[unit_price] * fact_sales[quantity_sold] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000105
+
+	measure 'Total Discounts' = SUM ( fact_sales[discount_amount] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000106
+
+	measure 'Total Tax Collected' = SUM ( fact_sales[tax_amount] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000107
+
+	measure 'Net Sales' = [Gross Sales] - [Total Discounts]
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000108
+
+	measure 'Total Invoiced Amount' = [Net Sales] + [Total Tax Collected]
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-000000000109
+
+	measure 'Cost Of Goods Sold' = SUMX ( fact_sales, RELATED ( dim_product[unit_cost] ) * fact_sales[quantity_sold] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-00000000010a
+
+	measure 'Gross Margin' = SUMX ( fact_sales, ( fact_sales[unit_price] - RELATED ( dim_product[unit_cost] ) ) * fact_sales[quantity_sold] )
+		formatString: \$#,0.00
+		lineageTag: c1000000-0000-4000-8000-00000000010b
+
+	measure 'Gross Margin %' = DIVIDE ( [Gross Margin], [Total Revenue] )
+		formatString: 0.0%
+		lineageTag: c1000000-0000-4000-8000-00000000010c
+
+	column sales_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: sales_key
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000002
+
+	column sale_id
+		dataType: string
+		sourceColumn: sale_id
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000003
+
+	column sale_line_number
+		dataType: int64
+		formatString: 0
+		sourceColumn: sale_line_number
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000004
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: date_key
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000005
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: customer_key
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000006
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: product_key
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000007
+
+	column store_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: store_key
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000008
+
+	column employee_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: employee_key
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-000000000009
+
+	column quantity_sold
+		dataType: int64
+		formatString: 0
+		sourceColumn: quantity_sold
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-00000000000a
+
+	column unit_price
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: unit_price
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-00000000000b
+
+	column discount_amount
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: discount_amount
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-00000000000c
+
+	column tax_amount
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: tax_amount
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-00000000000d
+
+	column total_amount
+		dataType: double
+		formatString: \$#,0.00
+		sourceColumn: total_amount
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-00000000000e
+
+	column payment_method
+		dataType: string
+		sourceColumn: payment_method
+		summarizeBy: none
+		lineageTag: c1000000-0000-4000-8000-00000000000f
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					fact_sales = retailiq{[Name="fact_sales"]}[Data],
+					#"Removed Audit Columns" = Table.RemoveColumns(fact_sales, {"created_at"})
+				in
+					#"Removed Audit Columns"
+
+	annotation PBI_ResultType = Table
+

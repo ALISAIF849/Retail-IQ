@@ -1,0 +1,97 @@
+table dim_store
+	lineageTag: b4000000-0000-4000-8000-000000000001
+
+	column store_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: store_key
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000002
+
+	column store_id
+		dataType: string
+		sourceColumn: store_id
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000003
+
+	column store_name
+		dataType: string
+		sourceColumn: store_name
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000004
+
+	column store_type
+		dataType: string
+		sourceColumn: store_type
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000005
+
+	column address_line1
+		dataType: string
+		sourceColumn: address_line1
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000006
+
+	column city
+		dataType: string
+		sourceColumn: city
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000007
+
+	column state
+		dataType: string
+		sourceColumn: state
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000008
+
+	column postal_code
+		dataType: string
+		sourceColumn: postal_code
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-000000000009
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-00000000000a
+
+	column region
+		dataType: string
+		sourceColumn: region
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-00000000000b
+
+	column open_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: open_date
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-00000000000c
+
+	column close_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: close_date
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-00000000000d
+
+	column is_active
+		dataType: boolean
+		sourceColumn: is_active
+		summarizeBy: none
+		lineageTag: b4000000-0000-4000-8000-00000000000e
+
+	partition dim_store = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					dim_store = retailiq{[Name="dim_store"]}[Data],
+					#"Removed Audit Columns" = Table.RemoveColumns(dim_store, {"created_at"})
+				in
+					#"Removed Audit Columns"
+
+	annotation PBI_ResultType = Table
+

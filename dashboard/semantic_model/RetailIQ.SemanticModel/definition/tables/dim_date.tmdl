@@ -1,0 +1,117 @@
+table dim_date
+	lineageTag: b1000000-0000-4000-8000-000000000001
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: date_key
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000002
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		sourceColumn: Date
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000003
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		sourceColumn: day_of_month
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000004
+
+	column day_name
+		dataType: string
+		sourceColumn: day_name
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000005
+
+	column day_of_week_iso
+		dataType: int64
+		formatString: 0
+		sourceColumn: day_of_week_iso
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000006
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		sourceColumn: week_of_year
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000007
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		sourceColumn: month_num
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000008
+
+	column month_name
+		dataType: string
+		sourceColumn: month_name
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-000000000009
+		sortByColumn: month_num
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		sourceColumn: quarter
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-00000000000a
+
+	column year
+		dataType: int64
+		formatString: 0
+		sourceColumn: year
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-00000000000b
+
+	column is_weekend
+		dataType: boolean
+		sourceColumn: is_weekend
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-00000000000c
+
+	column is_holiday
+		dataType: boolean
+		sourceColumn: is_holiday
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-00000000000d
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		sourceColumn: fiscal_year
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-00000000000e
+
+	column fiscal_quarter
+		dataType: int64
+		formatString: 0
+		sourceColumn: fiscal_quarter
+		summarizeBy: none
+		lineageTag: b1000000-0000-4000-8000-00000000000f
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					dim_date = retailiq{[Name="dim_date"]}[Data],
+					#"Renamed Columns" = Table.RenameColumns(dim_date, {{"full_date", "Date"}}),
+					#"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"Date", type date}})
+				in
+					#"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	// NOTE: "Mark as Date Table" (required for TOTALYTD/SAMEPERIODLASTYEAR/
+	// DATEADD to work) is a UI action, not a file property reliable enough to
+	// hand-author here — after import: Model view > right-click dim_date >
+	// Mark as date table > Date column = Date. See dashboard/SETUP.md.
+

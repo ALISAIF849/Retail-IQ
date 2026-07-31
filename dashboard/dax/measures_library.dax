@@ -1,0 +1,262 @@
+// ============================================================================
+// RetailIQ — DAX Measure Library (Sprint 5)
+// ============================================================================
+// Organized by category, not by dashboard — most measures are reused across
+// multiple dashboards (e.g. [Total Revenue] appears on Executive, Sales, and
+// Finance). Each dashboard's spec (dashboard/dashboards/*.md) references
+// measures from here by name rather than redefining them.
+//
+// Convention: every measure that divides uses DIVIDE(), never the `/`
+// operator — DIVIDE() returns BLANK() (rendered as empty, not an error) on a
+// zero denominator, which matters constantly here (AOV with zero orders,
+// margin % with zero revenue, etc.) instead of crashing the visual.
+//
+// Paste into Power BI Desktop via Model view > New Measure, or use these as
+// the source of truth when reviewing/editing the .tmdl definitions under
+// dashboard/semantic_model/ (same measures, same formulas, TMDL syntax).
+
+// ============================================================================
+// SALES — core volume/revenue measures. Home table: fact_sales.
+// ============================================================================
+
+Total Revenue =
+SUM ( fact_sales[total_amount] )
+// Matches etl/transformers.py::transform_sale's total_amount formula exactly
+// (unit_price * qty - discount + tax) — this is the number the warehouse
+// itself computed at load time, not re-derived here.
+
+Total Orders =
+DISTINCTCOUNT ( fact_sales[sale_id] )
+// DISTINCTCOUNT on sale_id, not COUNTROWS(fact_sales) — fact_sales is
+// LINE-ITEM grain (one row per product per sale), so COUNTROWS would count
+// line items, not orders.
+
+Total Units Sold =
+SUM ( fact_sales[quantity_sold] )
+
+Average Order Value =
+DIVIDE ( [Total Revenue], [Total Orders] )
+
+Gross Sales =
+SUMX ( fact_sales, fact_sales[unit_price] * fact_sales[quantity_sold] )
+// Revenue BEFORE discount/tax — the Finance dashboard decomposes Gross Sales
+// down to Total Revenue step by step; see the Net Sales / Total Invoiced
+// Amount measures below.
+
+Total Discounts =
+SUM ( fact_sales[discount_amount] )
+
+Total Tax Collected =
+SUM ( fact_sales[tax_amount] )
+
+Net Sales =
+[Gross Sales] - [Total Discounts]
+
+Total Invoiced Amount =
+[Net Sales] + [Total Tax Collected]
+// Identity check: this should always equal [Total Revenue]. If it doesn't
+// after a model change, something in the decomposition above broke —
+// useful as a hidden validation measure on the Finance dashboard.
+
+Cost Of Goods Sold =
+SUMX ( fact_sales, RELATED ( dim_product[unit_cost] ) * fact_sales[quantity_sold] )
+
+Gross Margin =
+SUMX (
+    fact_sales,
+    ( fact_sales[unit_price] - RELATED ( dim_product[unit_cost] ) ) * fact_sales[quantity_sold]
+)
+
+Gross Margin % =
+DIVIDE ( [Gross Margin], [Total Revenue] )
+
+// ============================================================================
+// RETURNS — home table: fact_returns.
+// ============================================================================
+
+Total Returns =
+DISTINCTCOUNT ( fact_returns[return_id] )
+
+Units Returned =
+SUM ( fact_returns[quantity_returned] )
+
+Total Refunded =
+SUM ( fact_returns[refund_amount] )
+
+Return Rate % =
+DIVIDE ( [Units Returned], [Total Units Sold] )
+
+Net Revenue After Returns =
+[Total Invoiced Amount] - [Total Refunded]
+
+// ============================================================================
+// INVENTORY — home table: fact_inventory.
+// ============================================================================
+
+Total Stock On Hand =
+SUM ( fact_inventory[quantity_on_hand] )
+
+Total Stock Value =
+SUM ( fact_inventory[stock_value] )
+
+Products Below Reorder =
+CALCULATE (
+    DISTINCTCOUNT ( fact_inventory[product_key] ),
+    FILTER ( fact_inventory, fact_inventory[quantity_on_hand] < fact_inventory[reorder_level] )
+)
+// FILTER(), not a direct boolean argument to CALCULATE — CALCULATE's
+// implicit-filter shorthand only works for column-to-CONSTANT comparisons;
+// comparing two columns of the same table needs an explicit FILTER() table
+// expression, evaluated row by row.
+
+Inventory Turnover Ratio =
+DIVIDE ( [Total Units Sold], [Total Stock On Hand] )
+// Approximate — matches analytics/sql/queries/05_inventory_analysis.sql Q33's
+// logic (units sold / units on hand), not a true annualized turnover ratio.
+
+Avg Daily Sales Rate =
+DIVIDE ( [Total Units Sold], 30 )
+// Denominator is a fixed 30-day assumption, not DISTINCTCOUNT(dim_date[Date])
+// over the filter context — deliberately simple; swap in a real date-range
+// day-count if this needs to be accurate over a non-30-day slicer selection.
+
+Days Of Supply =
+DIVIDE ( [Total Stock On Hand], [Avg Daily Sales Rate] )
+
+// ============================================================================
+// CUSTOMER — home tables: dim_customer, mv_customer_rfm.
+// ============================================================================
+
+Total Customers =
+COUNTROWS ( dim_customer )
+// dim_customer's Power Query source already filters to is_current = TRUE
+// (see power_query/source_queries.pq) — every row here is one real customer,
+// not one SCD2 version.
+
+Customers With Orders =
+DISTINCTCOUNT ( fact_sales[customer_key] )
+
+Customer Lifetime Value (Avg) =
+DIVIDE ( [Total Revenue], [Customers With Orders] )
+
+New Customers =
+CALCULATE (
+    DISTINCTCOUNT ( dim_customer[customer_key] ),
+    FILTER (
+        dim_customer,
+        dim_customer[registration_date] >= MIN ( dim_date[Date] )
+            && dim_customer[registration_date] <= MAX ( dim_date[Date] )
+    )
+)
+// dim_customer has NO relationship to dim_date (registration is a dimension
+// attribute, not a fact) — MIN/MAX(dim_date[Date]) still correctly reflects
+// whatever date filter/slicer is active on the report, because that filter
+// context applies directly to dim_date regardless of any relationship to
+// dim_customer. This is what makes the FILTER() comparison work.
+
+Churned Customers (90d) =
+CALCULATE ( COUNTROWS ( mv_customer_rfm ), mv_customer_rfm[recency_days] > 90 )
+
+// RFM Segment is a CALCULATED COLUMN on mv_customer_rfm, not a measure — see
+// semantic_model/.../tables/mv_customer_rfm.tmdl. It has to be a column
+// (SWITCH(TRUE, r>=4 && f>=4 && m>=4, "Champions", ...) over the row's own
+// recency/frequency/monetary scores) because it needs to be sliceable and
+// groupable per customer (e.g. "count of customers by segment" bar chart),
+// which a measure — only evaluable inside an existing filter context —
+// can't provide on its own.
+
+// ============================================================================
+// TIME INTELLIGENCE — requires dim_date marked as a Date Table with a proper
+// contiguous [Date] column (see semantic_model/tables/dim_date.tmdl).
+// ============================================================================
+
+Revenue PY =
+CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+Revenue YoY % =
+DIVIDE ( [Total Revenue] - [Revenue PY], [Revenue PY] )
+
+Revenue MTD =
+TOTALMTD ( [Total Revenue], dim_date[Date] )
+
+Revenue YTD =
+TOTALYTD ( [Total Revenue], dim_date[Date] )
+
+Revenue Prior Month =
+CALCULATE ( [Total Revenue], DATEADD ( dim_date[Date], -1, MONTH ) )
+
+Revenue MoM % =
+DIVIDE ( [Total Revenue] - [Revenue Prior Month], [Revenue Prior Month] )
+
+Revenue Rolling 3-Month Avg =
+AVERAGEX (
+    DATESINPERIOD ( dim_date[Date], MAX ( dim_date[Date] ), -3, MONTH ),
+    [Total Revenue]
+)
+
+// ============================================================================
+// KPI TARGETS — Power BI's KPI visual needs an explicit target/goal measure
+// alongside the indicator. Every target here is a documented, derived
+// formula (prior period + a stated growth goal), not an arbitrary number —
+// same principle as Sprint 4 declining to invent an ungrounded "risk score."
+// ============================================================================
+
+Revenue Target (10% YoY Growth) =
+[Revenue PY] * 1.1
+
+Gross Margin % Target =
+0.35
+// A flat goal (35%), not a derived one — margin % targets are typically set
+// as a business policy, not computed from history. Documented as a constant
+// deliberately, rather than dressed up as if it were derived from data.
+
+// ============================================================================
+// FINANCE DASHBOARD — the revenue waterfall visual (dashboard/dashboards/
+// 06_finance_dashboard.md) needs a small disconnected table that ISN'T part
+// of the core semantic_model/ TMDL project — it exists purely to drive one
+// visual, so it's built directly in Desktop rather than added to the model
+// every other dashboard also loads. Steps:
+//
+//   1. Modeling > New Table (DAX, not Power Query):
+//        Waterfall Stages =
+//            DATATABLE (
+//                "Stage", STRING, "SortOrder", INTEGER,
+//                {
+//                    {"Gross Sales", 1}, {"− Discounts", 2}, {"= Net Sales", 3},
+//                    {"+ Tax", 4}, {"= Total Invoiced", 5}, {"− Refunds", 6},
+//                    {"= Net Revenue", 7}
+//                }
+//            )
+//   2. Sort 'Waterfall Stages'[Stage] by 'Waterfall Stages'[SortOrder]
+//      (Column tools > Sort by Column) so the waterfall renders left-to-right
+//      in the right order, not alphabetically.
+//   3. The measure that drives the waterfall's Y axis:
+
+Waterfall Stage Value =
+SWITCH (
+    SELECTEDVALUE ( 'Waterfall Stages'[Stage] ),
+    "Gross Sales", [Gross Sales],
+    "− Discounts", -[Total Discounts],
+    "= Net Sales", [Net Sales],
+    "+ Tax", [Total Tax Collected],
+    "= Total Invoiced", [Total Invoiced Amount],
+    "− Refunds", -[Total Refunded],
+    "= Net Revenue", [Net Revenue After Returns]
+)
+// Negative signs on Discounts/Refunds are deliberate — a waterfall visual
+// interprets a negative value as a downward step. Category = Waterfall
+// Stages[Stage] (sorted by SortOrder), Value = this measure.
+
+// ============================================================================
+// SUPPLIER — home tables: dim_supplier, fact_inventory (via relationship).
+// ============================================================================
+
+Total Suppliers =
+COUNTROWS ( dim_supplier )
+
+Avg Supplier Lead Time (Days) =
+AVERAGE ( dim_supplier[lead_time_days] )
+// [Total Stock Value] and [Products Below Reorder] (defined above) both
+// work unmodified on the Supplier dashboard too — filtering by dim_supplier
+// flows through the dim_supplier -> fact_inventory relationship automatically.
+// No supplier-specific redefinition needed; reuse, don't duplicate.

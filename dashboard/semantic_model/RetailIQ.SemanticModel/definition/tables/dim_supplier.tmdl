@@ -1,0 +1,90 @@
+table dim_supplier
+	lineageTag: b5000000-0000-4000-8000-000000000001
+
+	column supplier_key
+		dataType: int64
+		formatString: 0
+		sourceColumn: supplier_key
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000002
+
+	column supplier_id
+		dataType: string
+		sourceColumn: supplier_id
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000003
+
+	column supplier_name
+		dataType: string
+		sourceColumn: supplier_name
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000004
+
+	column contact_name
+		dataType: string
+		sourceColumn: contact_name
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000005
+
+	column email
+		dataType: string
+		sourceColumn: email
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000006
+
+	column phone
+		dataType: string
+		sourceColumn: phone
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000007
+
+	column address_line1
+		dataType: string
+		sourceColumn: address_line1
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000008
+
+	column city
+		dataType: string
+		sourceColumn: city
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-000000000009
+
+	column state
+		dataType: string
+		sourceColumn: state
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-00000000000a
+
+	column country
+		dataType: string
+		sourceColumn: country
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-00000000000b
+
+	column lead_time_days
+		dataType: int64
+		formatString: 0
+		sourceColumn: lead_time_days
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-00000000000c
+
+	column is_active
+		dataType: boolean
+		sourceColumn: is_active
+		summarizeBy: none
+		lineageTag: b5000000-0000-4000-8000-00000000000d
+
+	partition dim_supplier = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(PGServer, PGDatabase),
+					retailiq = Source{[Schema="retailiq"]}[Data],
+					dim_supplier = retailiq{[Name="dim_supplier"]}[Data],
+					#"Removed Audit Columns" = Table.RemoveColumns(dim_supplier, {"created_at"})
+				in
+					#"Removed Audit Columns"
+
+	annotation PBI_ResultType = Table
+

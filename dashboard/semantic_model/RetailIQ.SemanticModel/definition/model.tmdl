@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	discourageImplicitMeasures
+	annotation PBI_QueryOrder = ["dim_date","dim_customer","dim_product","dim_store","dim_supplier","dim_employee","fact_sales","fact_returns","fact_inventory","mv_customer_rfm","_Measures"]
+
+ref table dim_date
+ref table dim_customer
+ref table dim_product
+ref table dim_store
+ref table dim_supplier
+ref table dim_employee
+ref table fact_sales
+ref table fact_returns
+ref table fact_inventory
+ref table mv_customer_rfm
+ref table _Measures
+
+ref expression PGServer
+ref expression PGDatabase
+
