@@ -1,5 +1,5 @@
 # docker/
 
-**Introduced in:** Sprint 2 (first Dockerfile: PostgreSQL) and expanded in Sprint 10 (Docker Compose, CI/CD)
+**Postgres, Sprint 2:** uses the official `postgres:16-alpine` image directly — no custom Dockerfile needed, configured entirely via the root [`docker-compose.yml`](../docker-compose.yml).
 
-Will contain per-service Dockerfiles and the root `docker-compose.yml` will reference them once there's an actual service (PostgreSQL, in Sprint 2) to containerize. We do not add Docker Compose config for services that don't exist yet — an empty/placeholder compose file would just be noise.
+**Expanded in Sprint 10:** this directory will gain a custom Dockerfile once there's an application image to build (the FastAPI service from Sprint 7), plus the full multi-service Compose setup and CI/CD integration.

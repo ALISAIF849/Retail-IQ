@@ -8,12 +8,12 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 1 in progress** — repository foundation, configuration management, logging, and tooling standards.
+🚧 **Sprint 2 in progress** — PostgreSQL data warehouse (star schema).
 
 | Sprint | Area | Status |
 |---|---|---|
-| 1 | Repository foundation & environment setup | 🚧 In progress |
-| 2 | PostgreSQL data warehouse (star schema) | ⬜ Not started |
+| 1 | Repository foundation & environment setup | ✅ Done |
+| 2 | PostgreSQL data warehouse (star schema) | 🚧 In progress |
 | 3 | ETL pipeline | ⬜ Not started |
 | 4 | Advanced SQL analytics | ⬜ Not started |
 | 5 | Power BI dashboards | ⬜ Not started |
@@ -61,7 +61,7 @@ RetailIQ/
 
 ## Getting started (development environment)
 
-**Prerequisites:** Python 3.10+, Git. (PostgreSQL and Docker are introduced in Sprint 2 — not required yet.)
+**Prerequisites:** Python 3.10+, Git, Docker (for PostgreSQL).
 
 ```bash
 # 1. Clone the repository
@@ -76,6 +76,10 @@ cd Retail-IQ
 
 # 3. Run the test suite
 pytest
+
+# 4. Start the local PostgreSQL warehouse and build the schema (Sprint 2+)
+docker compose up -d postgres
+psql -h localhost -p 5433 -U retailiq -d retailiq -f database/run_all.sql
 ```
 
 ## Configuration

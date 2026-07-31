@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: retailiq-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-retailiq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-retailiq_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-retailiq}
+    ports:
+      # Host port 5433, not 5432 — avoids colliding with any other local
+      # Postgres (native install or another project's container).
+      - "5433:5432"
+    volumes:
+      - retailiq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-retailiq}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  retailiq_pgdata:
