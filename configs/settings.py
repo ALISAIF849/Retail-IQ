@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     # --- ML (Sprint 6) ---
     ml_artifact_dir: Path = REPO_ROOT / "ml" / "artifacts"
 
+    # --- API / JWT auth (Sprint 7) ---
+    # The default below is fine for local dev (matches .env.example) but MUST
+    # be overridden via a real secret in any shared/deployed environment —
+    # anyone with this value can forge valid access tokens.
+    secret_key: SecretStr = SecretStr("dev-only-insecure-secret-change-me")
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"

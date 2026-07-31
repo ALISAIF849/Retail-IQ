@@ -9,4 +9,4 @@ known_first_party = ["configs", "database", "etl", "analytics", "ml", "api", "ai
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --cov=configs --cov=etl --cov=ml --cov-report=term-missing"
+addopts = "-ra --cov=configs --cov=etl --cov=ml --cov=api --cov-report=term-missing"

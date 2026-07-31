@@ -21,6 +21,14 @@ email-validator>=2.1,<3   # enables pydantic's EmailStr
 scikit-learn>=1.4,<2
 joblib>=1.3,<2
 
-# Later sprints will append: fastapi/uvicorn (Sprint 7), langchain (Sprint 8),
-# etc. Kept out until the sprint that needs them, so requirements.txt always
-# reflects what the codebase actually uses.
+# --- Sprint 7: FastAPI backend ---
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+httpx>=0.27,<1            # FastAPI's TestClient needs it, even for in-process tests
+pyjwt>=2.8,<3
+bcrypt>=4.1,<5             # used directly (not via passlib — avoids passlib/bcrypt version-pin issues)
+python-multipart>=0.0.9,<1 # required by FastAPI's OAuth2PasswordRequestForm (form-encoded login)
+
+# Later sprints will append: langchain (Sprint 8), etc. Kept out until the
+# sprint that needs them, so requirements.txt always reflects what the
+# codebase actually uses.
