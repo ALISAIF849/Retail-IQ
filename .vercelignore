@@ -31,13 +31,17 @@ docker/
 scripts/
 monitoring/
 
-# ai/ and ml/ are not imported by api/main.py at runtime (see
-# docker/api/requirements.txt's own note on this) — excluding them here
-# keeps the deployed function from bundling scikit-learn/faiss-cpu/groq/
-# langchain-core, none of which the web API itself needs.
-ai/
+# frontend/ is its own separate Vercel project (Root Directory=frontend) —
+# irrelevant to this one (Root Directory=.), and would otherwise bundle a
+# large, unrelated Next.js source tree into the Python function for nothing.
+frontend/
+
+# ai/ IS imported at runtime now (api/routers/assistant.py, added
+# alongside the frontend dashboard) — its retrieval corpus lives under
+# analytics/sql/queries/, so analytics/ has to ship too. ml/ and database/
+# remain genuinely unused by api/ even with that addition (api/ has no
+# ml/ import, and database/ is pure SQL, never read by Python at runtime).
 ml/
-analytics/
 database/
 
 *.pkl

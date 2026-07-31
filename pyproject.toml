@@ -3,12 +3,18 @@
 # is present, in preference to requirements.txt, and `uv lock` hard-fails
 # without a [project] table at all (found by an actual failed deploy: "No
 # `project` table found in pyproject.toml"). Local development still
-# installs from the root requirements.txt (see scripts/setup_dev_env.*) —
-# this list is deliberately the same lean, api/-only subset as
-# docker/api/requirements.txt (Sprint 9), not the full monorepo dependency
-# set, since Vercel only ever deploys api/ (see docs/VERCEL_DEPLOYMENT.md).
-# If you add a dependency api/ needs at runtime, add it in both this list
-# and docker/api/requirements.txt, not just the root requirements.txt.
+# installs from the root requirements.txt (see scripts/setup_dev_env.*).
+#
+# This list started as the same lean, api/-only subset as
+# docker/api/requirements.txt (Sprint 9) — it no longer is. Once the AI
+# assistant got its own endpoint (api/routers/assistant.py), api/ started
+# importing ai/ at runtime, and Vercel needed ai/'s dependencies
+# (groq/langchain-core/faiss-cpu/scikit-learn) added here too. Docker's
+# image deliberately stays without them: ai/'s import in the router is
+# wrapped in a try/except, so the endpoint degrades to a 501 there instead
+# of crashing the app — see that router's docstring. If you add a
+# dependency api/ needs at runtime, add it here, and additionally in
+# docker/api/requirements.txt only if you also want Docker to serve it.
 [project]
 name = "retailiq"
 version = "0.1.0"
@@ -27,6 +33,10 @@ dependencies = [
     "pyjwt>=2.8,<3",
     "bcrypt>=4.1,<5",
     "python-multipart>=0.0.9,<1",
+    "groq>=1.6,<2",
+    "langchain-core>=0.3,<1",
+    "faiss-cpu>=1.8,<2",
+    "scikit-learn>=1.4,<2",
 ]
 
 # Tells uv this is a plain dependency list, not an installable/buildable

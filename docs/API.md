@@ -68,6 +68,21 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
 |---|---|---|---|
 | `GET` | `/api/v1/reports/sales-summary` | None (public) | Headline KPIs: total orders, revenue, average order value, gross margin, gross margin %. |
 | `GET` | `/api/v1/reports/top-products` | None (public) | Top products by revenue. Query param: `limit` (default 10, max 100). |
+| `GET` | `/api/v1/reports/revenue-by-category` | None (public) | Revenue and units sold, grouped by product category. |
+| `GET` | `/api/v1/reports/monthly-trend` | None (public) | Orders and revenue, grouped by year/month. |
+| `GET` | `/api/v1/reports/revenue-by-store` | None (public) | Revenue grouped by store and region. |
+
+## AI Assistant (Sprint 8 + Sprint 11 integration)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/assistant/ask` | None (public) | Body: `{"question": "..."}`. Returns generated SQL, the query result, and a plain-English insight — see [`ai/README.md`](../ai/README.md) for the pipeline. **Stateless**: no conversation memory across requests (unlike `ai/cli.py`'s REPL). Returns `501` if the deployment doesn't have `ai/`'s dependencies installed (e.g. the lean Docker image — see `docker/api/Dockerfile`); `502` if the LLM provider (Groq) call fails; `400` if the generated SQL fails the read-only safety check. |
+
+```bash
+curl -X POST http://localhost:8000/api/v1/assistant/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Which region has the highest revenue?"}'
+```
 
 ## Health
 

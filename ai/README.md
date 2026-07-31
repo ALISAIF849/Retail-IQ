@@ -2,7 +2,7 @@
 
 **Sprint 8 — AI Assistant (LangChain + Groq)**
 
-Lets a business user ask a question in plain English and get back the SQL that answers it, the query result, and a plain-English insight — grounded in Sprint 2's warehouse schema and Sprint 4's curated business queries, with conversation memory across follow-up questions. No integration into `api/` yet — this sprint is the assistant module itself, not a new HTTP surface.
+Lets a business user ask a question in plain English and get back the SQL that answers it, the query result, and a plain-English insight — grounded in Sprint 2's warehouse schema and Sprint 4's curated business queries, with conversation memory across follow-up questions (within one process — see the HTTP caveat below). Reachable two ways: the REPL in `ai/cli.py`, and `POST /api/v1/assistant/ask` (`api/routers/assistant.py`, added once this module was stable).
 
 ## Architecture
 
@@ -73,7 +73,11 @@ Business insight generation and NL-to-SQL both benefit from retrieval-augmented 
 
 ### `ai/assistant.py` doesn't know about HTTP or argparse
 
-`RetailIQAssistant.ask()` is the one method a future API router, the CLI in `ai/cli.py`, or a test all call — it has no idea which of those is calling it, the same separation `api/services/*.py` keeps from `api/routers/*.py`. Wiring this into `api/` as an actual endpoint is future work, not this sprint's scope.
+`RetailIQAssistant.ask()` is the one method `api/routers/assistant.py`, the CLI in `ai/cli.py`, or a test all call — it has no idea which of those is calling it, the same separation `api/services/*.py` keeps from `api/routers/*.py`. That separation is what made wiring in the HTTP endpoint later a small, additive change (one new router + two schemas) rather than a rewrite.
+
+**The HTTP endpoint is stateless; the CLI isn't.** `ai/cli.py`'s REPL keeps one `ConversationMemory` alive for the life of the process, so "what about last quarter?" resolves against what you asked a moment ago. `POST /api/v1/assistant/ask` creates a fresh `RetailIQAssistant` (and empty memory) per request — a serverless HTTP call has no equivalent long-lived process to hang that state off of without a session store, which is a real feature to add later, not something worth faking by, say, smuggling history into every request body.
+
+**Import is lazy, deliberately.** `api/routers/assistant.py` imports `ai.assistant` behind a `try/except ImportError` at module load time. Sprint 9's Docker image never installed `ai/`'s dependencies (groq, langchain-core, faiss-cpu, scikit-learn) or copied `ai/`/`analytics/` into the container — on purpose, to keep that image lean. Rather than revisit that decision, the endpoint degrades to a `501` there instead of crashing the whole app at import time. The Vercel deployment (`docs/VERCEL_DEPLOYMENT.md`) does install those dependencies, so it serves the endpoint fully.
 
 ## Real, live-validated results (real LLM calls, real warehouse — nothing stubbed)
 

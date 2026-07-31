@@ -23,7 +23,7 @@ from api.core.exceptions import (
     DuplicateError,
     NotFoundError,
 )
-from api.routers import auth, customers, products, reports, stores
+from api.routers import assistant, auth, customers, products, reports, stores
 from configs.logging_config import setup_logging
 from configs.settings import get_settings
 
@@ -134,6 +134,7 @@ app.include_router(products.router, prefix=API_PREFIX)
 app.include_router(customers.router, prefix=API_PREFIX)
 app.include_router(stores.router, prefix=API_PREFIX)
 app.include_router(reports.router, prefix=API_PREFIX)
+app.include_router(assistant.router, prefix=API_PREFIX)
 
 
 @app.get("/health", tags=["Health"], summary="Liveness check")

@@ -38,7 +38,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 - **Power BI dashboards** — Executive, Sales, Customer, Inventory, Supplier, and Finance dashboards with DAX measures, drill-through, bookmarks, and dynamic filters.
 - **Machine learning** — demand forecasting, churn prediction, customer segmentation, and a recommendation engine, each with an honestly-reported evaluation against this project's real (small) sample data.
 - **FastAPI backend** — Clean Architecture (routers → services → repositories → ORM), JWT auth, CRUD, Swagger/ReDoc docs.
-- **AI assistant** — plain-English natural-language-to-SQL (schema-grounded, retrieval-augmented, hard read-only validation before execution), business insight generation, and multi-section report generation, powered by Groq.
+- **AI assistant** — plain-English natural-language-to-SQL (schema-grounded, retrieval-augmented, hard read-only validation before execution), business insight generation, and multi-section report generation, powered by Groq. Reachable via CLI (`ai/cli.py`) and HTTP (`POST /api/v1/assistant/ask`).
 - **Containerized** — multi-stage Docker build, Compose for local dev (live-reload) and production (multi-worker, secrets-gated).
 - **CI/CD** — GitHub Actions pipeline validating formatting, linting, and the full test suite against a real Postgres service container on every push.
 

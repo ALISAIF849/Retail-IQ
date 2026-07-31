@@ -2,6 +2,14 @@
 
 All notable changes to RetailIQ are recorded here, one entry per sprint. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet cut version-numbered releases (see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)), so entries are grouped by sprint instead.
 
+## Unreleased — AI assistant HTTP endpoint
+
+- Added `POST /api/v1/assistant/ask` (`api/routers/assistant.py`, `api/schemas/assistant.py`): wraps Sprint 8's `RetailIQAssistant` over HTTP — a plain-English question in, generated SQL + result + insight out. Nothing in `ai/` itself changed; the router is the only new code.
+- **Stateless by design** — each request gets a fresh `RetailIQAssistant` (empty conversation memory), unlike `ai/cli.py`'s REPL. A session-backed version is a real future feature, not implemented here.
+- **`ai/`'s import is lazy** (`try/except ImportError` in the router) so Sprint 9's lean Docker image — which never installed `ai/`'s dependencies — keeps working unchanged; the endpoint just returns `501` there instead of crashing the app. Vercel's `pyproject.toml` now includes `groq`/`langchain-core`/`faiss-cpu`/`scikit-learn` so it serves the endpoint fully.
+- `.vercelignore` updated: `ai/` and `analytics/` (the retrieval corpus) now ship to Vercel; `ml/`, `database/`, and the separately-deployed `frontend/` remain excluded.
+- Live-verified against real Groq + the Neon-backed deployment, not just locally.
+
 ## Sprint 11 — Dashboard UI
 
 - Added `frontend/`: a Next.js (App Router, TypeScript, Tailwind v4) dashboard over the API — KPI cards, a monthly revenue trend chart, revenue-by-category, store performance, and a top-products table. All data is real, fetched server-side from the FastAPI backend; no mock data.
