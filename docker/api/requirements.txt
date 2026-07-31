@@ -1,7 +1,7 @@
 # Runtime dependencies for the containerized API service ONLY
 # (docker/api/Dockerfile). A deliberate subset of the root requirements.txt —
 # excludes dev tooling (pytest, black, isort, flake8, pre-commit) and the
-# ML/AI stacks (scikit-learn, anthropic, langchain-core, faiss-cpu) that
+# ML/AI stacks (scikit-learn, groq, langchain-core, faiss-cpu) that
 # api/ never imports at runtime. Keeping this list scoped to what the image
 # actually needs keeps the build faster, the image smaller, and the
 # dependency surface smaller to patch/scan.

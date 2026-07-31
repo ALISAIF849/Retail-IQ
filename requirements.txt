@@ -29,7 +29,7 @@ pyjwt>=2.8,<3
 bcrypt>=4.1,<5             # used directly (not via passlib — avoids passlib/bcrypt version-pin issues)
 python-multipart>=0.0.9,<1 # required by FastAPI's OAuth2PasswordRequestForm (form-encoded login)
 
-# --- Sprint 8: AI assistant (LangChain + Claude) ---
-anthropic>=0.40,<1        # official Claude SDK — the only thing that actually calls the LLM
+# --- Sprint 8: AI assistant (LangChain + Groq) ---
+groq>=1.6,<2              # official Groq SDK — the only thing that actually calls the LLM
 langchain-core>=0.3,<1    # prompt templates + message types only (see ai/README.md for why)
 faiss-cpu>=1.8,<2         # vector index for the NL-to-SQL few-shot retriever

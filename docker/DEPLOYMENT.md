@@ -81,7 +81,7 @@ Passing `-f` explicitly like this means `docker-compose.override.yml` (dev bind-
 
 Inject the real values however your deployment platform manages secrets — a secrets manager, CI/CD variable injection, etc. Never bake a real secret into the image or commit it.
 
-If the AI assistant (Sprint 8) is used in production, `ANTHROPIC_API_KEY` needs the same treatment (add it to `docker-compose.prod.yml`'s `api.environment` the same way as the two above, if you need it).
+If the AI assistant (Sprint 8) is used in production, `GROQ_API_KEY` needs the same treatment (add it to `docker-compose.prod.yml`'s `api.environment` the same way as the two above, if you need it).
 
 > **Why not just rely on `.env`?** `docker-compose.yml`'s `env_file: .env` reads a file's contents literally — it is **not** affected by shell-exported variables. Only `${VAR}`-style interpolation (used in `docker-compose.prod.yml` above) picks up the shell/CI environment. Discovered by actually running both paths: exporting `POSTGRES_PASSWORD` in the shell alone updated the `postgres` service (which uses interpolation) but silently left the `api` service on `.env`'s dev value (which uses `env_file`) — see "A real bug found by running this" below.
 
@@ -99,7 +99,7 @@ See `.env.example` for the authoritative list. Summary of what matters for conta
 | `SECRET_KEY` | `dev-only-insecure-secret-change-me` | **Must** be overridden — generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
 | `POSTGRES_PASSWORD` | `retailiq_dev_password` | **Must** be overridden |
 | `POSTGRES_HOST` / `POSTGRES_PORT` | unset (Settings defaults to `localhost:5433`, for host-side tools) | Set to `postgres:5432` inside Compose — already handled by `docker-compose.yml`'s `api.environment`, not something you need to set yourself |
-| `ANTHROPIC_API_KEY` | unset | Required only if the Sprint 8 AI assistant is used |
+| `GROQ_API_KEY` | unset | Required only if the Sprint 8 AI assistant is used |
 | `LOG_LEVEL` | `DEBUG` | Typically `INFO` or `WARNING` in production |
 
 ## Health checks

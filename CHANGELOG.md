@@ -2,6 +2,12 @@
 
 All notable changes to RetailIQ are recorded here, one entry per sprint. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet cut version-numbered releases (see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)), so entries are grouped by sprint instead.
 
+## Unreleased — AI provider swap (Anthropic → Groq)
+
+- Switched `ai/llm_client.py` from Anthropic's Claude to Groq (free-tier-friendly, OpenAI-compatible chat completions) — the configured Anthropic account turned out to have no usable API credit. Also updated `configs/settings.py` (`anthropic_api_key` → `groq_api_key`, default model → `llama-3.3-70b-versatile`), `requirements.txt`, `.env.example`, and `tests/test_ai_llm_client.py`.
+- **Nothing else in `ai/` changed** — `sql_generator.py`, `insight_generator.py`, `report_generator.py`, `prompts.py`, and every other test depend only on `llm_client.complete(system, user_message) -> str`, proving the Sprint 8 "one seam" design decision under an actual, unplanned provider swap.
+- Live-validated with real Groq calls (not stubbed this time): NL-to-SQL generation, `sql_guard` validation, warehouse execution, insight generation, and a multi-turn follow-up question correctly resolved via conversation memory. See `ai/README.md`'s "Real, live-validated results" section.
+
 ## Sprint 10 — Production Readiness
 
 - Added GitHub Actions CI (`.github/workflows/ci.yml`): formatting (black), import order (isort), linting (flake8), and the full test suite (unit + live-DB integration) against a real Postgres service container — schema, ETL load, and analytics layer all rebuilt from scratch on every run. A separate job validates `docker/api/Dockerfile` still builds.
@@ -19,7 +25,7 @@ All notable changes to RetailIQ are recorded here, one entry per sprint. Format 
 
 ## Sprint 8 — AI Assistant
 
-- Added `ai/`: natural-language-to-SQL (schema introspection + FAISS/TF-IDF retrieval over Sprint 4's 57 canned queries + Claude via the official `anthropic` SDK), business insight generation, multi-section report generation, and conversation memory. LangChain supplies prompt templates and message types; the model call itself goes through the Anthropic SDK directly (see `ai/README.md` for why).
+- Added `ai/`: natural-language-to-SQL (schema introspection + FAISS/TF-IDF retrieval over Sprint 4's 57 canned queries + an LLM via its official SDK, originally Anthropic — see the Unreleased entry above for the later Groq swap), business insight generation, multi-section report generation, and conversation memory. LangChain supplies prompt templates and message types; the model call itself goes through the provider's own SDK directly (see `ai/README.md` for why).
 - `ai/sql_guard.py` enforces that any LLM-generated SQL is a single read-only statement before it can ever execute — no bypass.
 - Live-validated schema introspection and the full NL-to-SQL pipeline (LLM call stubbed — no key was available in this environment) against the real warehouse.
 

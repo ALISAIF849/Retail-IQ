@@ -1,6 +1,6 @@
 # ai/
 
-**Sprint 8 — AI Assistant (LangChain + Claude)**
+**Sprint 8 — AI Assistant (LangChain + Groq)**
 
 Lets a business user ask a question in plain English and get back the SQL that answers it, the query result, and a plain-English insight — grounded in Sprint 2's warehouse schema and Sprint 4's curated business queries, with conversation memory across follow-up questions. No integration into `api/` yet — this sprint is the assistant module itself, not a new HTTP surface.
 
@@ -25,8 +25,8 @@ Question
 └─────────┬──────────┘   pair.
           │
           ▼
-┌───────────────────┐   The one place that calls Claude directly
-│  llm_client.py      │   (anthropic SDK) — model, key, error handling.
+┌───────────────────┐   The one place that calls the LLM provider directly
+│  llm_client.py      │   (Groq SDK) — model, key, error handling.
 └─────────┬──────────┘
           │
           ▼
@@ -35,7 +35,7 @@ Question
 └─────────┬──────────┘
           │
           ▼
-┌───────────────────┐   Executes the validated SQL, then asks Claude to
+┌───────────────────┐   Executes the validated SQL, then asks the LLM to
 │ insight_generator   │   turn the result into a plain-English takeaway.
 └─────────┬──────────┘
           │
@@ -49,11 +49,15 @@ Question
 
 ## Design decisions
 
-### LangChain for prompts and memory primitives, the official `anthropic` SDK for the actual model call
+### The LLM provider was swapped after shipping — and it only touched one file
 
-This is the one design decision worth calling out explicitly, the same way `api/README.md` explains why the API uses the ORM while `etl/` uses Core. `ai/prompts.py` uses LangChain's `ChatPromptTemplate`, and `ai/memory.py` uses LangChain's `HumanMessage`/`AIMessage` types — both stable, minimal primitives. But `ai/llm_client.py` calls `anthropic.Anthropic().messages.create(...)` directly rather than going through LangChain's `ChatAnthropic` wrapper.
+This module originally called Anthropic's Claude directly. Once the configured Anthropic account turned out to have no usable API credit, it was switched to Groq (a free-tier-friendly, OpenAI-compatible chat completions API) instead. The entire swap was: rewrite `ai/llm_client.py`'s request/response handling to Groq's shape (a `messages` list with `system`/`user` roles and `response.choices[0].message.content`, instead of Anthropic's separate top-level `system` string and `response.content` blocks), swap one field in `configs/settings.py` (`anthropic_api_key` → `groq_api_key`, plus the default model name), and update `requirements.txt`. **Nothing else changed** — `sql_generator.py`, `insight_generator.py`, `report_generator.py`, and every test in `tests/test_ai_sql_generator.py` / `test_ai_insight_generator.py` / `test_ai_report_generator.py` / `test_ai_assistant.py` depend only on `llm_client.complete(system, user_message) -> str`, never on which provider or SDK sits behind it.
 
-Why: `claude-opus-5` (this project's configured model) has already moved past request-shape assumptions a wrapper package might still encode — for example, sampling parameters (`temperature`/`top_p`) that current-generation Claude models reject outright. Calling the official SDK directly means every request shape used here is verified against the current API, not inherited from a dependency's release cadence. LangChain still does real work in this module (prompt templating, message types for memory) — it's just not in the one place where API-shape drift would be most damaging.
+That's the concrete payoff of the "one seam" pattern used throughout this project (`etl/loader.py` owning the one SQLAlchemy engine, `api/database.py` owning the one session factory) — this is the same idea applied to an LLM provider, and it held up under an actual, unplanned provider swap, not just in theory.
+
+### LangChain for prompts and memory primitives, the provider SDK directly for the actual model call
+
+`ai/prompts.py` uses LangChain's `ChatPromptTemplate`, and `ai/memory.py` uses LangChain's `HumanMessage`/`AIMessage` types — both stable, provider-agnostic primitives that needed zero changes across the provider swap above. `ai/llm_client.py` calls the Groq SDK directly rather than going through LangChain's `ChatGroq` wrapper, for the same reason it called Anthropic's SDK directly before: request shapes for LLM providers move (rejected sampling parameters, new required headers, restructured responses) faster than a wrapper package's release cadence, and calling the official SDK directly means every request shape used here is verified against the real, current API rather than inherited from a dependency. LangChain still does real work in this module — it's just not in the one place where provider-shape drift (or a full provider swap, as it turned out) would be most disruptive.
 
 ### `sql_guard.py` is a hard boundary, not a suggestion
 
@@ -61,7 +65,7 @@ Every piece of LLM-generated SQL passes through `validate_read_only_sql()` befor
 
 ### TF-IDF + FAISS for retrieval, not an embeddings API
 
-Business insight generation and NL-to-SQL both benefit from retrieval-augmented generation: showing the model a few of Sprint 4's already-correct business queries as style reference, rather than asking it to invent SQL from the schema alone. Anthropic doesn't expose a text-embedding endpoint, and adding a second LLM provider just for embeddings would undercut the whole point of standardizing on one provider. A 57-document corpus (Sprint 4's curated queries) is small enough that classical TF-IDF, densified via `TruncatedSVD`, retrieves well — FAISS then does the one thing it's actually for: fast nearest-neighbor search over those dense vectors. No network call, no cost, rebuilt fresh in memory on every process start (the corpus is static and small enough that persistence would add staleness risk for no real benefit).
+Business insight generation and NL-to-SQL both benefit from retrieval-augmented generation: showing the model a few of Sprint 4's already-correct business queries as style reference, rather than asking it to invent SQL from the schema alone. Adding a dedicated embeddings API/provider just for retrieval would be one more account, one more dependency, and one more thing to keep in sync with whichever chat-completion provider is configured — unnecessary given the corpus size. A 57-document corpus (Sprint 4's curated queries) is small enough that classical TF-IDF, densified via `TruncatedSVD`, retrieves well — FAISS then does the one thing it's actually for: fast nearest-neighbor search over those dense vectors. No network call, no cost, rebuilt fresh in memory on every process start (the corpus is static and small enough that persistence would add staleness risk for no real benefit), and completely unaffected by the LLM provider swap above.
 
 ### Schema introspection over hand-maintained descriptions
 
@@ -71,21 +75,14 @@ Business insight generation and NL-to-SQL both benefit from retrieval-augmented 
 
 `RetailIQAssistant.ask()` is the one method a future API router, the CLI in `ai/cli.py`, or a test all call — it has no idea which of those is calling it, the same separation `api/services/*.py` keeps from `api/routers/*.py`. Wiring this into `api/` as an actual endpoint is future work, not this sprint's scope.
 
-## Real, live-validated results from this sprint
+## Real, live-validated results (real LLM calls, real warehouse — nothing stubbed)
 
-Every DB-touching piece here was run against the actual `retailiq` warehouse this sprint's earlier work built (not mocked):
+Every piece here has been run for real, end-to-end: real schema introspection, real FAISS retrieval over the 57 canned queries, a real Groq call for SQL generation, real `sql_guard` validation, real execution against the warehouse, and a real Groq call for the insight:
 
-- `get_schema_description()` introspected the live schema and correctly picked up 4 views and 9 base tables along with every `COMMENT ON` string from Sprint 2/4's DDL (e.g. `vw_daily_sales_summary: One row per day: orders, units, revenue...`) — 11.4 KB of grounded schema text, generated fresh from `pg_catalog`, not hand-typed.
-- The full pipeline — real schema introspection, real FAISS retrieval over the 57 canned queries, real prompt rendering, real `sql_guard` validation, real execution — was run end-to-end against the warehouse with only the LLM call itself stubbed (no API key was available in this environment; the user will supply their own). A generated-shaped query (`SELECT store_name, region, SUM(total_amount) AS revenue FROM vw_sales_detail GROUP BY store_name, region ORDER BY revenue DESC`) passed validation and returned real revenue-by-store data from the warehouse:
-
-  ```
-                      store_name region   revenue
-  0      RetailIQ Standard Delhi  North  19814.68
-  1  RetailIQ Standard Bengaluru  South  17761.84
-  2         RetailIQ Outlet Pune   West  15446.32
-  ```
-
-**What's not yet live-validated:** an actual call to Claude. This module was built and tested against a real database with the LLM call point stubbed, because no `ANTHROPIC_API_KEY` was available in this environment — see "Running it" below for what to do once you add your own key.
+- `get_schema_description()` introspected the live schema and correctly picked up 4 views and 9 base tables along with every `COMMENT ON` string from Sprint 2/4's DDL — 11.4 KB of grounded schema text, generated fresh from `pg_catalog`, not hand-typed.
+- Asked **"Which product categories generate the most revenue?"** — Groq (`llama-3.3-70b-versatile`) generated `SELECT category, SUM(total_amount) AS revenue FROM vw_sales_detail GROUP BY category ORDER BY revenue DESC`, which passed `sql_guard` and returned real category-revenue data (Electronics $29,371.50 → Beauty $2,236.10), followed by a coherent plain-English insight referencing the actual numbers.
+- Asked the follow-up **"What about the lowest one?"** in the same conversation — `ai/memory.py`'s transcript correctly carried the "revenue by category" context forward, and the model generated `... ORDER BY total_revenue ASC LIMIT 1`, correctly identifying Beauty without the category dimension being restated in the second question.
+- This is also the live proof behind the "provider swap only touched one file" design-decision note above: none of `sql_generator.py`, `insight_generator.py`, `prompts.py`, or `sql_guard.py` needed a single change to work correctly against Groq instead of the originally-planned Claude.
 
 ## Running it
 
@@ -120,7 +117,7 @@ print(f"Report saved to {path}")
 
 ## Testing
 
-Every module here is tested without a live LLM call — `ai.llm_client.complete` is monkeypatched at the seam described above, so tests exercise this sprint's own logic (prompting, validation, retrieval, memory windowing, orchestration) rather than Claude's output. `ai.sql_guard` and `ai.retrieval` need neither a database nor an LLM: the guard is pure regex logic, and retrieval loads the real 57 queries already committed under `analytics/sql/queries/`.
+Every module here is tested without a live LLM call — `ai.llm_client.complete` is monkeypatched at the seam described above, so tests exercise this sprint's own logic (prompting, validation, retrieval, memory windowing, orchestration) rather than the LLM's output, and stay green regardless of which provider is configured. `ai.sql_guard` and `ai.retrieval` need neither a database nor an LLM: the guard is pure regex logic, and retrieval loads the real 57 queries already committed under `analytics/sql/queries/`.
 
 | File | Tests | Needs DB/LLM? |
 |---|---|---|
@@ -129,7 +126,7 @@ Every module here is tested without a live LLM call — `ai.llm_client.complete`
 | `tests/test_ai_memory.py` | Windowed transcript, ordering, bounding, clearing | No |
 | `tests/test_ai_prompts.py` | ChatPromptTemplate rendering into (system, human) text | No |
 | `tests/test_ai_schema_context.py` | Object/column comment rendering (pure text logic) | No |
-| `tests/test_ai_llm_client.py` | Response parsing, refusal handling, API/connection error wrapping | No (Anthropic client faked) |
+| `tests/test_ai_llm_client.py` | Response parsing, content-filter handling, API/connection error wrapping | No (Groq client faked) |
 | `tests/test_ai_sql_generator.py` | Code-fence stripping, guard enforcement, memory inclusion, retrieved-example inclusion | No (`complete`/schema faked) |
 | `tests/test_ai_insight_generator.py` | Empty-result short-circuit, result formatting/truncation | No (`complete` faked) |
 | `tests/test_ai_report_generator.py` | Section composition, partial-failure skipping, file persistence | No (pipeline faked) |

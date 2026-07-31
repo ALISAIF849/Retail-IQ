@@ -8,7 +8,7 @@
 ![Docker](https://img.shields.io/badge/docker-compose-2496ED)
 ![License](https://img.shields.io/badge/license-TBD-lightgrey)
 
-RetailIQ ingests raw retail data, models it into a PostgreSQL data warehouse, runs it through an ETL pipeline, exposes it through advanced SQL analytics and Power BI dashboards, trains machine learning models on top of it, serves everything through a FastAPI backend, and lets business users ask questions in plain English through an AI assistant (LangChain + Claude).
+RetailIQ ingests raw retail data, models it into a PostgreSQL data warehouse, runs it through an ETL pipeline, exposes it through advanced SQL analytics and Power BI dashboards, trains machine learning models on top of it, serves everything through a FastAPI backend, and lets business users ask questions in plain English through an AI assistant (LangChain + Groq).
 
 This repository is built incrementally, sprint by sprint, as it would be inside a real data engineering team — every sprint's own README documents its design reasoning, and several document real bugs found by validating against real infrastructure rather than trusting code that "looks correct." See [`docs/architecture.md`](docs/architecture.md) for the full roadmap and system design.
 
@@ -38,7 +38,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 - **Power BI dashboards** — Executive, Sales, Customer, Inventory, Supplier, and Finance dashboards with DAX measures, drill-through, bookmarks, and dynamic filters.
 - **Machine learning** — demand forecasting, churn prediction, customer segmentation, and a recommendation engine, each with an honestly-reported evaluation against this project's real (small) sample data.
 - **FastAPI backend** — Clean Architecture (routers → services → repositories → ORM), JWT auth, CRUD, Swagger/ReDoc docs.
-- **AI assistant** — plain-English natural-language-to-SQL (schema-grounded, retrieval-augmented, hard read-only validation before execution), business insight generation, and multi-section report generation, powered by Claude.
+- **AI assistant** — plain-English natural-language-to-SQL (schema-grounded, retrieval-augmented, hard read-only validation before execution), business insight generation, and multi-section report generation, powered by Groq.
 - **Containerized** — multi-stage Docker build, Compose for local dev (live-reload) and production (multi-worker, secrets-gated).
 - **CI/CD** — GitHub Actions pipeline validating formatting, linting, and the full test suite against a real Postgres service container on every push.
 
@@ -99,7 +99,7 @@ Placeholders — no image-capture tooling exists in the environment this project
 | 5 | Power BI dashboards | ✅ Done — see [`dashboard/SETUP.md`](dashboard/SETUP.md) for a scoping note |
 | 6 | Machine learning models | ✅ Done — see [`ml/README.md`](ml/README.md) for a data-volume note |
 | 7 | FastAPI backend | ✅ Done — see [`api/README.md`](api/README.md) |
-| 8 | AI assistant (LangChain / Claude) | ✅ Done — see [`ai/README.md`](ai/README.md) |
+| 8 | AI assistant (LangChain / Groq) | ✅ Done — see [`ai/README.md`](ai/README.md) |
 | 9 | Containerization & deployment | ✅ Done — see [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md) |
 | 10 | Production readiness (CI/CD, docs, release checklist) | ✅ Done — see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) |
 
@@ -113,7 +113,7 @@ Known gaps deliberately deferred beyond this plan (monitoring/observability, TLS
 - **ETL:** pandas, SQLAlchemy
 - **BI:** Power BI
 - **ML:** scikit-learn, pandas
-- **AI:** LangChain, FAISS, Anthropic Claude (`claude-opus-5`)
+- **AI:** LangChain, FAISS, Groq (`llama-3.3-70b-versatile`)
 - **Config/env:** pydantic-settings, python-dotenv
 - **Testing:** pytest, pytest-cov
 - **Tooling:** black, isort, flake8, pre-commit
@@ -131,7 +131,7 @@ RetailIQ/
 ├── dashboard/        # Power BI semantic model (TMDL), DAX/M source, dashboard specs
 ├── ml/              # Feature engineering, training, evaluation, model artifacts
 ├── api/             # FastAPI application (routers, schemas, services)
-├── ai/              # LangChain + Claude assistant: NL-to-SQL, insights, reports
+├── ai/              # LangChain + Groq assistant: NL-to-SQL, insights, reports
 ├── tests/           # Unit and integration tests (mirrors package layout)
 ├── configs/         # Centralized configuration & logging setup
 ├── docker/          # Dockerfiles per service, Compose overlays, deployment guide
@@ -188,7 +188,7 @@ python -m ml.train
 uvicorn api.main:app --reload
 
 # 9. Ask the AI assistant business questions in plain English (Sprint 8+)
-# Requires ANTHROPIC_API_KEY in .env — see .env.example.
+# Requires GROQ_API_KEY in .env — see .env.example.
 python -m ai.cli
 ```
 

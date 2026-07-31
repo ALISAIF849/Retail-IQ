@@ -18,7 +18,7 @@ A checklist to run through before tagging a release or deploying RetailIQ anywhe
 - [ ] `ENVIRONMENT=production` is set for any real deployment — `configs/settings.py` uses this to gate the checks below.
 - [ ] `SECRET_KEY` is a real, randomly generated value (`python -c "import secrets; print(secrets.token_hex(32))"`), **not** `dev-only-insecure-secret-change-me`. `configs/settings.py` refuses to start otherwise when `ENVIRONMENT=production`, but confirm this deliberately rather than relying on the guard to catch a forgotten override.
 - [ ] `POSTGRES_PASSWORD` is a real, unique value, **not** `retailiq_dev_password`. Same guard applies.
-- [ ] `ANTHROPIC_API_KEY` is set (if the Sprint 8 AI assistant is enabled) and is a production-scoped key, not a personal/dev key shared across environments.
+- [ ] `GROQ_API_KEY` is set (if the Sprint 8 AI assistant is enabled) and is a production-scoped key, not a personal/dev key shared across environments.
 - [ ] No `.env` file (or any file containing a real secret) is committed to the repository — confirm with `git log --all --full-history -- .env` (should return nothing) in addition to trusting `.gitignore`.
 - [ ] Secrets are injected via the deployment platform's own mechanism (secrets manager, CI/CD variables) — see [`docker/DEPLOYMENT.md`](../docker/DEPLOYMENT.md)'s Secrets section, including the real `env_file` vs. shell-variable gap that section documents.
 

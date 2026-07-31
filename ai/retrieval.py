@@ -3,10 +3,11 @@ relevant of Sprint 4's 57 curated business queries for a given question,
 so the LLM sees real, already-correct RetailIQ SQL patterns instead of
 generating from the schema alone.
 
-Why TF-IDF + FAISS instead of an embeddings API: Anthropic doesn't expose a
-text-embedding endpoint, and pulling in a second provider just for retrieval
-would fail the "one LLM provider" decision made for Sprint 8. TF-IDF over a
-57-document corpus is small enough that a classical bag-of-words vectorizer
+Why TF-IDF + FAISS instead of an embeddings API: pulling in a dedicated
+embeddings provider just for retrieval would add a second account/dependency
+to keep in sync with whichever chat-completion provider is configured (see
+ai/llm_client.py's own provider-swap history). TF-IDF over a 57-document
+corpus is small enough that a classical bag-of-words vectorizer
 retrieves well, is instant to build (no network call, no cost), and keeps
 FAISS doing the one thing it's for — fast nearest-neighbor search over dense
 vectors — with TruncatedSVD supplying the dense vectors TF-IDF alone
