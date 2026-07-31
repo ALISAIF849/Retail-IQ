@@ -1,3 +1,41 @@
+# [project] exists for Vercel, not local dev — Vercel's Python runtime uses
+# `uv` against pyproject.toml for dependency resolution whenever this file
+# is present, in preference to requirements.txt, and `uv lock` hard-fails
+# without a [project] table at all (found by an actual failed deploy: "No
+# `project` table found in pyproject.toml"). Local development still
+# installs from the root requirements.txt (see scripts/setup_dev_env.*) —
+# this list is deliberately the same lean, api/-only subset as
+# docker/api/requirements.txt (Sprint 9), not the full monorepo dependency
+# set, since Vercel only ever deploys api/ (see docs/VERCEL_DEPLOYMENT.md).
+# If you add a dependency api/ needs at runtime, add it in both this list
+# and docker/api/requirements.txt, not just the root requirements.txt.
+[project]
+name = "retailiq"
+version = "0.1.0"
+description = "RetailIQ FastAPI backend"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.3,<3",
+    "python-dotenv>=1.0,<2",
+    "pandas>=2.2,<3",
+    "SQLAlchemy>=2.0,<3",
+    "psycopg2-binary>=2.9,<3",
+    "email-validator>=2.1,<3",
+    "fastapi>=0.110,<1",
+    "uvicorn[standard]>=0.29,<1",
+    "pyjwt>=2.8,<3",
+    "bcrypt>=4.1,<5",
+    "python-multipart>=0.0.9,<1",
+]
+
+# Tells uv this is a plain dependency list, not an installable/buildable
+# package in its own right — this repo has no single importable top-level
+# package (api/, ai/, ml/, etl/ are siblings), so there's nothing for uv to
+# build a wheel out of, only dependencies to install.
+[tool.uv]
+package = false
+
 [tool.black]
 line-length = 100
 target-version = ["py310"]
