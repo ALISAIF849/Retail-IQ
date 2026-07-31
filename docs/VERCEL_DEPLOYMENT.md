@@ -29,21 +29,14 @@ Vercel doesn't host a database, so you need one first.
 
 ## 2. Bootstrap the schema against Neon
 
-Run this once, from your machine, pointed at Neon instead of your local Docker Postgres (same scripts the root `README.md` and `docker/DEPLOYMENT.md` already use):
+Run this once, from your machine, pointed at Neon instead of your local Docker Postgres (same scripts the root `README.md` and `docker/DEPLOYMENT.md` already use). `database/run_all.sql` includes `database/seeds/*.sql`, which already loads a complete sample dataset (500 orders across 20 products and 15 customers) directly via SQL — there's no need to also run `python -m etl.run_etl` against Neon; that pipeline is a separate, smaller CSV-driven demo dataset for Sprint 3/6, and layering it on top of the seed data risks duplicate/conflicting rows rather than adding anything the seeds don't already cover.
 
 ```bash
 psql "postgresql://<user>:<password>@<endpoint>.<region>.aws.neon.tech/<dbname>?sslmode=require" -f database/run_all.sql
-```
-
-Load sample data and build the analytics layer too if you want the reporting endpoints to return non-empty results:
-
-```bash
-# Point the ETL pipeline at Neon for this one run:
-DATABASE_URL="postgresql+psycopg2://<user>:<password>@<endpoint>.<region>.aws.neon.tech/<dbname>?sslmode=require" \
-  python -m etl.run_etl --full-refresh
-
 psql "postgresql://<user>:<password>@<endpoint>.<region>.aws.neon.tech/<dbname>?sslmode=require" -f analytics/sql/run_all.sql
 ```
+
+**Heads up:** the seed dataset (500 orders, ~$996K revenue) is noticeably larger than the ~30-order, $82K dataset you may have seen in earlier local demos — that smaller number reflects this project's local database's own accumulated history across many sprint sessions, not what `database/run_all.sql` produces on a truly fresh database today. A fresh Neon project (or a freshly rebuilt local one) will show the larger, current seed numbers — both are legitimate; they're just not the same database.
 
 ## 3. Import the project into Vercel
 
