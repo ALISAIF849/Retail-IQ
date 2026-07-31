@@ -8,7 +8,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 5 in progress** — Power BI dashboards.
+🚧 **Sprint 6 in progress** — machine learning models.
 
 | Sprint | Area | Status |
 |---|---|---|
@@ -16,8 +16,8 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 | 2 | PostgreSQL data warehouse (star schema) | ✅ Done |
 | 3 | ETL pipeline | ✅ Done |
 | 4 | Advanced SQL analytics | ✅ Done |
-| 5 | Power BI dashboards | 🚧 In progress — see [`dashboard/SETUP.md`](dashboard/SETUP.md) for a scoping note |
-| 6 | Machine learning models | ⬜ Not started |
+| 5 | Power BI dashboards | ✅ Done — see [`dashboard/SETUP.md`](dashboard/SETUP.md) for a scoping note |
+| 6 | Machine learning models | 🚧 In progress — see [`ml/README.md`](ml/README.md) for a data-volume note |
 | 7 | FastAPI backend | ⬜ Not started |
 | 8 | AI assistant (LangChain / RAG) | ⬜ Not started |
 | 9 | Testing hardening | ⬜ Not started |
@@ -87,6 +87,9 @@ python -m etl.run_etl --full-refresh
 
 # 6. Build the analytics layer: views, materialized views, functions, triggers (Sprint 4+)
 psql -h localhost -p 5433 -U retailiq -d retailiq -f analytics/sql/run_all.sql
+
+# 7. Train the ML models: demand, churn, segmentation, recommendations (Sprint 6+)
+python -m ml.train
 ```
 
 ## Configuration

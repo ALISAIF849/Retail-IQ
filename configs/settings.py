@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # --- ETL (Sprint 3) ---
     etl_raw_data_dir: Path = REPO_ROOT / "etl" / "data" / "raw"
 
+    # --- ML (Sprint 6) ---
+    ml_artifact_dir: Path = REPO_ROOT / "ml" / "artifacts"
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
