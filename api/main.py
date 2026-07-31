@@ -13,6 +13,7 @@ import logging
 import time
 
 from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.core.exceptions import (
@@ -24,6 +25,7 @@ from api.core.exceptions import (
 )
 from api.routers import auth, customers, products, reports, stores
 from configs.logging_config import setup_logging
+from configs.settings import get_settings
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -39,6 +41,20 @@ app = FastAPI(
         "SQLAlchemy ORM models."
     ),
     version="0.1.0",
+)
+
+# The frontend/ dashboard (Sprint 11) is deployed on a different origin than
+# this API, so browsers enforce CORS on every request it makes here. See
+# configs/settings.py's cors_allowed_origins for why "*" is an acceptable
+# default rather than a security gap: nothing behind this API relies on
+# cookie-based auth, only header-based JWTs, which "*" doesn't weaken.
+_cors_origins = [o.strip() for o in get_settings().cors_allowed_origins.split(",")]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

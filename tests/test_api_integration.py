@@ -374,6 +374,33 @@ def test_top_products_respects_limit(client: TestClient):
     assert len(response.json()) <= 3
 
 
+def test_revenue_by_category_is_public_and_shaped_correctly(client: TestClient):
+    response = client.get(f"{API}/reports/revenue-by-category")
+    assert response.status_code == 200
+    body = response.json()
+    assert isinstance(body, list)
+    if body:
+        assert set(body[0]) == {"category", "units_sold", "revenue"}
+
+
+def test_monthly_trend_is_public_and_shaped_correctly(client: TestClient):
+    response = client.get(f"{API}/reports/monthly-trend")
+    assert response.status_code == 200
+    body = response.json()
+    assert isinstance(body, list)
+    if body:
+        assert set(body[0]) == {"year", "month_num", "month_name", "orders", "revenue"}
+
+
+def test_revenue_by_store_is_public_and_shaped_correctly(client: TestClient):
+    response = client.get(f"{API}/reports/revenue-by-store")
+    assert response.status_code == 200
+    body = response.json()
+    assert isinstance(body, list)
+    if body:
+        assert set(body[0]) == {"store_name", "region", "revenue"}
+
+
 def _hard_delete_product(product_key: int) -> None:
     """Test cleanup only — a real DELETE, unlike the API's soft-deactivate.
 

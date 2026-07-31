@@ -82,6 +82,14 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("dev-only-insecure-secret-change-me")
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+    # Comma-separated origins allowed to call this API cross-origin (the
+    # frontend/ dashboard, deployed separately — see frontend/README.md).
+    # "*" is fine here specifically because every endpoint that reads
+    # cross-origin either requires no auth (reports, product/customer/store
+    # GETs) or sends its JWT via the Authorization header rather than a
+    # cookie — CORS's credentialed-request restrictions (which "*" cannot
+    # satisfy) don't apply to header-based auth the way they do to cookies.
+    cors_allowed_origins: str = "*"
 
     # --- AI assistant (Sprint 8; provider switched from Anthropic to Groq
     # after the sprint shipped — see ai/README.md's design-decision note) ---

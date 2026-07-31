@@ -82,13 +82,13 @@ Full system design, dependency rationale between sprints, deployment topology, a
 
 Placeholders — no image-capture tooling exists in the environment this project was built in. See [`docs/screenshots/README.md`](docs/screenshots/README.md) for exactly what to capture; the images below will render automatically once added under those filenames.
 
-| Swagger UI | Power BI Executive Dashboard |
-|---|---|
-| ![Swagger UI](docs/screenshots/swagger-ui.png) | ![Executive Dashboard](docs/screenshots/powerbi-executive-dashboard.png) |
+| RetailIQ Dashboard | Swagger UI | Power BI Executive Dashboard |
+|---|---|---|
+| ![RetailIQ Dashboard](docs/screenshots/retailiq-dashboard.png) | ![Swagger UI](docs/screenshots/swagger-ui.png) | ![Executive Dashboard](docs/screenshots/powerbi-executive-dashboard.png) |
 
 ## Status
 
-✅ **All 10 planned sprints complete.**
+✅ **All 11 sprints complete.**
 
 | Sprint | Area | Status |
 |---|---|---|
@@ -102,6 +102,7 @@ Placeholders — no image-capture tooling exists in the environment this project
 | 8 | AI assistant (LangChain / Groq) | ✅ Done — see [`ai/README.md`](ai/README.md) |
 | 9 | Containerization & deployment | ✅ Done — see [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md) |
 | 10 | Production readiness (CI/CD, docs, release checklist) | ✅ Done — see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) |
+| 11 | Dashboard UI (Next.js) | ✅ Done — see [`frontend/README.md`](frontend/README.md) |
 
 Known gaps deliberately deferred beyond this plan (monitoring/observability, TLS termination, a finalized license, dependency vulnerability scanning) are listed explicitly in [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — not silently missing, but out of scope by decision. See [`CHANGELOG.md`](CHANGELOG.md) for what shipped in each sprint.
 
@@ -114,6 +115,7 @@ Known gaps deliberately deferred beyond this plan (monitoring/observability, TLS
 - **BI:** Power BI
 - **ML:** scikit-learn, pandas
 - **AI:** LangChain, FAISS, Groq (`llama-3.3-70b-versatile`)
+- **Dashboard:** Next.js, React, TypeScript, Tailwind CSS, Recharts
 - **Config/env:** pydantic-settings, python-dotenv
 - **Testing:** pytest, pytest-cov
 - **Tooling:** black, isort, flake8, pre-commit
@@ -132,6 +134,7 @@ RetailIQ/
 ├── ml/              # Feature engineering, training, evaluation, model artifacts
 ├── api/             # FastAPI application (routers, schemas, services)
 ├── ai/              # LangChain + Groq assistant: NL-to-SQL, insights, reports
+├── frontend/        # Next.js dashboard UI (separate Vercel deployment)
 ├── tests/           # Unit and integration tests (mirrors package layout)
 ├── configs/         # Centralized configuration & logging setup
 ├── docker/          # Dockerfiles per service, Compose overlays, deployment guide
@@ -190,6 +193,9 @@ uvicorn api.main:app --reload
 # 9. Ask the AI assistant business questions in plain English (Sprint 8+)
 # Requires GROQ_API_KEY in .env — see .env.example.
 python -m ai.cli
+
+# 10. Run the dashboard UI against the API above (Sprint 11+)
+cd frontend && npm install && npm run dev   # http://localhost:3000
 ```
 
 ## Configuration
@@ -212,10 +218,11 @@ pytest --cov          # run tests with coverage
 
 ## Deployment
 
-Two paths, depending on where you want this to run:
+Two paths for the backend, plus the dashboard:
 
 - **Self-hosted (Docker Compose)** — see [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md): Dockerfiles, Compose (dev + production overlays), environment variables, health checks, logging, secrets management, database backup/restore, and troubleshooting.
 - **Vercel (serverless) + a managed Postgres (Neon)** — see [`docs/VERCEL_DEPLOYMENT.md`](docs/VERCEL_DEPLOYMENT.md): deploys just the `api/` FastAPI service as a Vercel Function against Neon; `ai/`, `ml/`, the ETL pipeline, and Power BI aren't part of this path (see that guide for exactly what is).
+- **Dashboard (`frontend/`)** — a separate Vercel project (Next.js), pointed at the deployed API via `NEXT_PUBLIC_API_URL`. See [`frontend/README.md`](frontend/README.md).
 
 ## Release checklist
 

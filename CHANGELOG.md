@@ -2,6 +2,14 @@
 
 All notable changes to RetailIQ are recorded here, one entry per sprint. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet cut version-numbered releases (see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)), so entries are grouped by sprint instead.
 
+## Sprint 11 — Dashboard UI
+
+- Added `frontend/`: a Next.js (App Router, TypeScript, Tailwind v4) dashboard over the API — KPI cards, a monthly revenue trend chart, revenue-by-category, store performance, and a top-products table. All data is real, fetched server-side from the FastAPI backend; no mock data.
+- Added three new backend endpoints to support it: `GET /api/v1/reports/revenue-by-category`, `/monthly-trend`, `/revenue-by-store` (`api/routers/reports.py`, `api/services/report_service.py`, `api/repositories/report_repository.py`, `api/schemas/report.py`), plus tests.
+- Added CORS middleware to `api/main.py` (`configs/settings.py`'s `cors_allowed_origins`) so the dashboard — deployed as a separate Vercel project — can call the API cross-origin.
+- **Real bug found:** `dim_date.month_name` is a fixed-width `CHAR` column, so the monthly-trend endpoint was returning values like `"January  "` (trailing padding). Fixed with `TRIM()` in the query rather than pushing that DDL detail onto every API consumer.
+- `frontend/` deploys as its own Vercel project (same repo, "Root Directory" = `frontend`) pointed at the API via `NEXT_PUBLIC_API_URL` — see `frontend/README.md`.
+
 ## Unreleased — Vercel deployment support
 
 - Added `vercel.json`, `.vercelignore`, and `.python-version` (3.12 — Vercel's minimum supported version; the project targets 3.10 locally but is 3.12-compatible) so the existing `api/` FastAPI app deploys as a Vercel Function with no restructuring.

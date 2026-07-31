@@ -8,7 +8,13 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 
 from api.dependencies import get_report_service
-from api.schemas.report import SalesSummary, TopProduct
+from api.schemas.report import (
+    CategoryRevenue,
+    MonthlyRevenue,
+    SalesSummary,
+    StoreRevenue,
+    TopProduct,
+)
 from api.services.report_service import ReportService
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -25,3 +31,18 @@ def top_products(
     service: ReportService = Depends(get_report_service),
 ) -> list[dict]:
     return service.top_products(limit=limit)
+
+
+@router.get("/revenue-by-category", response_model=list[CategoryRevenue])
+def revenue_by_category(service: ReportService = Depends(get_report_service)) -> list[dict]:
+    return service.revenue_by_category()
+
+
+@router.get("/monthly-trend", response_model=list[MonthlyRevenue])
+def monthly_trend(service: ReportService = Depends(get_report_service)) -> list[dict]:
+    return service.monthly_trend()
+
+
+@router.get("/revenue-by-store", response_model=list[StoreRevenue])
+def revenue_by_store(service: ReportService = Depends(get_report_service)) -> list[dict]:
+    return service.revenue_by_store()

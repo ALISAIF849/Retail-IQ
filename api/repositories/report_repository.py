@@ -60,3 +60,56 @@ class ReportRepository:
         )
         rows = self.session.execute(sql, {"limit": limit}).mappings().all()
         return [dict(row) for row in rows]
+
+    def revenue_by_category(self) -> list[dict]:
+        sql = text(
+            """
+            SELECT
+                p.category,
+                SUM(fs.quantity_sold) AS units_sold,
+                SUM(fs.total_amount) AS revenue
+            FROM retailiq.fact_sales fs
+            JOIN retailiq.dim_product p ON p.product_key = fs.product_key
+            GROUP BY p.category
+            ORDER BY revenue DESC
+            """
+        )
+        rows = self.session.execute(sql).mappings().all()
+        return [dict(row) for row in rows]
+
+    def monthly_trend(self) -> list[dict]:
+        # dim_date.month_name is a fixed-width CHAR column (padded with
+        # trailing spaces) — TRIM() here rather than pushing that DDL detail
+        # onto every consumer of this endpoint.
+        sql = text(
+            """
+            SELECT
+                d.year,
+                d.month_num,
+                TRIM(d.month_name) AS month_name,
+                COUNT(DISTINCT fs.sale_id) AS orders,
+                SUM(fs.total_amount) AS revenue
+            FROM retailiq.fact_sales fs
+            JOIN retailiq.dim_date d ON d.date_key = fs.date_key
+            GROUP BY d.year, d.month_num, d.month_name
+            ORDER BY d.year, d.month_num
+            """
+        )
+        rows = self.session.execute(sql).mappings().all()
+        return [dict(row) for row in rows]
+
+    def revenue_by_store(self) -> list[dict]:
+        sql = text(
+            """
+            SELECT
+                s.store_name,
+                s.region,
+                SUM(fs.total_amount) AS revenue
+            FROM retailiq.fact_sales fs
+            JOIN retailiq.dim_store s ON s.store_key = fs.store_key
+            GROUP BY s.store_name, s.region
+            ORDER BY revenue DESC
+            """
+        )
+        rows = self.session.execute(sql).mappings().all()
+        return [dict(row) for row in rows]

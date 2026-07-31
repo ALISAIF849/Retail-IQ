@@ -4,6 +4,7 @@
 
 | Filename | What to capture | How |
 |---|---|---|
+| `retailiq-dashboard.png` | The Next.js dashboard (Sprint 11) — see [`frontend/`](../../frontend/) | `npm run dev` in `frontend/` against a running API, screenshot the full page |
 | `swagger-ui.png` | The Swagger UI at `http://localhost:8000/docs`, ideally with one endpoint (e.g. `POST /api/v1/auth/login`) expanded | `docker compose up -d --build`, open the URL, expand an endpoint, screenshot |
 | `swagger-schemas.png` | The "Schemas" section at the bottom of `/docs`, showing the Pydantic models | Same as above, scroll to Schemas |
 | `powerbi-executive-dashboard.png` | The Executive Dashboard (Sprint 5) — see [`dashboard/`](../../dashboard/) | Open the `.pbip` project in Power BI Desktop |

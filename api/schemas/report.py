@@ -25,3 +25,23 @@ class TopProduct(BaseModel):
     category: str
     units_sold: int
     revenue: float
+
+
+class CategoryRevenue(BaseModel):
+    category: str
+    units_sold: int
+    revenue: float
+
+
+class MonthlyRevenue(BaseModel):
+    year: int
+    month_num: int
+    month_name: str
+    orders: int
+    revenue: float
+
+
+class StoreRevenue(BaseModel):
+    store_name: str
+    region: str
+    revenue: float
