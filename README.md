@@ -8,7 +8,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 7 in progress** — FastAPI backend.
+🚧 **Sprint 9 up next** — testing hardening.
 
 | Sprint | Area | Status |
 |---|---|---|
@@ -18,8 +18,8 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 | 4 | Advanced SQL analytics | ✅ Done |
 | 5 | Power BI dashboards | ✅ Done — see [`dashboard/SETUP.md`](dashboard/SETUP.md) for a scoping note |
 | 6 | Machine learning models | ✅ Done — see [`ml/README.md`](ml/README.md) for a data-volume note |
-| 7 | FastAPI backend | 🚧 In progress — see [`api/README.md`](api/README.md) |
-| 8 | AI assistant (LangChain / RAG) | ⬜ Not started |
+| 7 | FastAPI backend | ✅ Done — see [`api/README.md`](api/README.md) |
+| 8 | AI assistant (LangChain / Claude) | ✅ Done — see [`ai/README.md`](ai/README.md) |
 | 9 | Testing hardening | ⬜ Not started |
 | 10 | Docker & CI/CD | ⬜ Not started |
 | 11 | Deployment & monitoring | ⬜ Not started |
@@ -32,7 +32,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 - **ETL:** pandas, SQLAlchemy
 - **BI:** Power BI
 - **ML:** scikit-learn, pandas
-- **AI:** LangChain, FAISS
+- **AI:** LangChain, FAISS, Anthropic Claude (`claude-opus-5`)
 - **Config/env:** pydantic-settings, python-dotenv
 - **Testing:** pytest, pytest-cov
 - **Tooling:** black, isort, flake8, pre-commit
@@ -93,6 +93,10 @@ python -m ml.train
 
 # 8. Run the API backend: JWT auth, CRUD, Swagger UI at /docs (Sprint 7+)
 uvicorn api.main:app --reload
+
+# 9. Ask the AI assistant business questions in plain English (Sprint 8+)
+# Requires ANTHROPIC_API_KEY in .env — see .env.example.
+python -m ai.cli
 ```
 
 ## Configuration

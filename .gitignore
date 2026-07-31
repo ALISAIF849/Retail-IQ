@@ -59,6 +59,11 @@ ml/artifacts/*
 *.joblib
 *.h5
 
+# --- AI-generated reports (Sprint 8) ---
+# Generated output, not source — same reasoning as ml/artifacts/ above.
+ai/reports/*
+!ai/reports/.gitkeep
+
 # --- Power BI ---
 dashboard/**/*.pbix.bak
 

@@ -63,6 +63,17 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
+    # --- AI assistant (Sprint 8) ---
+    # No default: unlike the dev-only JWT secret above, there is no safe
+    # placeholder for a real API key, so ai/llm_client.py fails fast with a
+    # clear error at first use rather than silently trying "" against the API.
+    anthropic_api_key: SecretStr | None = None
+    # Configurable so a cheaper model can be swapped in for local dev/testing
+    # without touching code — that trade-off is the operator's call, not
+    # something to hardcode here.
+    ai_model: str = "claude-opus-5"
+    ai_max_tokens: int = 4096
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"

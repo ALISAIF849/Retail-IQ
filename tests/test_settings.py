@@ -61,3 +61,12 @@ def test_postgres_password_is_not_exposed_in_repr():
     settings = Settings(_env_file=None, postgres_password="super-secret")
     assert "super-secret" not in repr(settings.postgres_password)
     assert "super-secret" not in str(settings)
+
+
+def test_ai_settings_default_to_no_key_and_opus(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    settings = Settings(_env_file=None)
+
+    assert settings.anthropic_api_key is None
+    assert settings.ai_model == "claude-opus-5"
+    assert settings.ai_max_tokens > 0
