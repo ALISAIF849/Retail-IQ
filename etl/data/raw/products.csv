@@ -1,0 +1,22 @@
+product_id,sku,product_name,category,subcategory,brand,unit_price,unit_cost,size,color,is_active,updated_at
+PRD-101,APP-TS-BLK-M,Classic Cotton T-Shirt,Apparel,T-Shirts,UrbanThread,599.00,240.00,M,Black,True,2025-01-01T00:00:00Z
+PRD-102,APP-TS-WHT-L,Classic Cotton T-Shirt,Apparel,T-Shirts,UrbanThread,599.00,240.00,L,White,True,2025-01-01T00:00:00Z
+PRD-103,APP-JN-BLU-32,Slim Fit Denim Jeans,Apparel,Jeans,UrbanThread,1899.00,820.00,32,Blue,True,2025-01-01T00:00:00Z
+PRD-104,APP-JK-BLK-M,Windproof Zip Jacket,Apparel,Jackets,Himalayan,2499.00,1100.00,M,Black,True,2025-01-01T00:00:00Z
+PRD-105,ELE-EB-BLK,Wireless Earbuds Pro,Electronics,Audio,Northline,3499.00,1900.00,,Black,True,2025-01-01T00:00:00Z
+PRD-106,ELE-PB-10K,Power Bank 10000mAh,Electronics,Accessories,Northline,1299.00,650.00,,Grey,True,2025-01-01T00:00:00Z
+PRD-107,ELE-SW-BLK,Smartwatch Series 3,Electronics,Wearables,Northline,5999.00,3200.00,,Black,True,2025-01-01T00:00:00Z
+PRD-108,FTW-SN-WHT-9,Everyday Sneakers,Footwear,Sneakers,Deccan,2199.00,980.00,9,White,True,2025-01-01T00:00:00Z
+PRD-109,FTW-SN-BLK-8,Everyday Sneakers,Footwear,Sneakers,Deccan,2199.00,980.00,8,Black,True,2025-01-01T00:00:00Z
+PRD-110,FTW-SD-TAN-9,Leather Sandals,Footwear,Sandals,Deccan,1499.00,620.00,9,Tan,True,2025-01-01T00:00:00Z
+PRD-111,HOM-CW-SS-24,Stainless Steel Cookware Set,Home,Kitchenware,Metro,3299.00,1750.00,24pc,,True,2025-01-01T00:00:00Z
+PRD-112,HOM-BD-DBL,Cotton Bedsheet Set (Double),Home,Bedding,Coastal,1799.00,780.00,Double,Blue,True,2025-01-01T00:00:00Z
+PRD-113,HOM-CT-4PC,Ceramic Dinner Set 4pc,Home,Dinnerware,Coastal,1999.00,900.00,4pc,White,True,2025-01-01T00:00:00Z
+PRD-114,BTY-FW-100,Herbal Face Wash 100ml,Beauty,Skincare,Sunrise,249.00,95.00,100ml,,True,2025-01-01T00:00:00Z
+PRD-115,BTY-SH-200,Argan Oil Shampoo 200ml,Beauty,Haircare,Sunrise,349.00,140.00,200ml,,True,2025-01-01T00:00:00Z
+PRD-116,BTY-LP-SET,Matte Lipstick Set (3pc),Beauty,Makeup,Sunrise,799.00,310.00,3pc,,True,2025-01-01T00:00:00Z
+PRD-117,TOY-BLK-100,Building Blocks Set 100pc,Toys,Construction,Bharat,899.00,380.00,100pc,,True,2025-01-01T00:00:00Z
+PRD-118,TOY-RC-CAR,Remote Control Car,Toys,Vehicles,Bharat,1499.00,640.00,,Red,True,2025-01-01T00:00:00Z
+PRD-119,TOY-PZL-500,Jigsaw Puzzle 500pc,Toys,Puzzles,Bharat,499.00,190.00,500pc,,True,2025-01-01T00:00:00Z
+PRD-120,APP-SC-GRN-FR,Winter Scarf,Apparel,Accessories,Himalayan,699.00,260.00,Free,Green,True,2025-01-01T00:00:00Z
+PRD-121,APP-DEFECTIVE,Mispriced Item (data quality test),Apparel,Misc,UrbanThread,-100.00,50.00,,,True,2025-01-01T00:00:00Z

@@ -1,0 +1,19 @@
+customer_id,first_name,last_name,email,phone,gender,birth_date,loyalty_tier,address_line1,city,state,postal_code,country,registration_date,updated_at
+CUS-101,Rohan,Verma,rohan.verma@example.com,+91-9100000001,MALE,1991-03-12,GOLD,14 Marine Drive,Mumbai,Maharashtra,400020,India,2021-02-10,2025-01-01T00:00:00Z
+CUS-102,Simran,Kaur,simran.kaur@example.com,+91-9100000002,FEMALE,1994-07-25,PLATINUM,22 Rajpath,Delhi,Delhi,110002,India,2020-09-15,2025-01-01T00:00:00Z
+CUS-103,Aditya,Nair,aditya.nair@example.com,+91-9100000003,MALE,1989-01-30,SILVER,9 Residency Road,Bengaluru,Karnataka,560025,India,2022-04-18,2025-01-01T00:00:00Z
+CUS-104,Priya,Shah,priya.shah@example.com,+91-9100000004,FEMALE,1996-11-02,STANDARD,3 FC Road,Pune,Maharashtra,411004,India,2023-06-01,2025-01-01T00:00:00Z
+CUS-105,Karthik,Subramaniam,karthik.s@example.com,+91-9100000005,MALE,1987-05-19,GOLD,45 Anna Salai,Chennai,Tamil Nadu,600002,India,2019-08-22,2025-01-01T00:00:00Z
+CUS-106,Neha,Chawla,neha.chawla@example.com,+91-9100000006,FEMALE,1998-09-08,STANDARD,17 MG Road,Bengaluru,Karnataka,560001,India,2023-11-10,2025-01-01T00:00:00Z
+CUS-107,Vikram,Malhotra,vikram.malhotra@example.com,+91-9100000007,MALE,1990-02-14,SILVER,6 Connaught Place,Delhi,Delhi,110001,India,2021-12-05,2025-01-01T00:00:00Z
+CUS-108,Ananya,Rao,ananya.rao@example.com,+91-9100000008,FEMALE,1995-12-20,GOLD,29 Jubilee Hills,Hyderabad,Telangana,500033,India,2020-03-14,2025-01-01T00:00:00Z
+CUS-109,Rahul,Bose,rahul.bose@example.com,+91-9100000009,MALE,1992-06-11,STANDARD,11 Salt Lake,Kolkata,West Bengal,700064,India,2023-02-19,2025-01-01T00:00:00Z
+CUS-110,Sneha,Pillai,sneha.pillai@example.com,+91-9100000010,FEMALE,1997-04-03,PLATINUM,8 Marine Lines,Kochi,Kerala,682001,India,2018-10-30,2025-01-01T00:00:00Z
+CUS-111,Arjun,Khanna,arjun.khanna@example.com,+91-9100000011,MALE,1993-08-27,SILVER,33 Camac Street,Kolkata,West Bengal,700016,India,2022-01-08,2025-01-01T00:00:00Z
+CUS-112,Divya,Menon,divya.menon@example.com,+91-9100000012,FEMALE,1999-10-15,STANDARD,5 Banjara Hills,Hyderabad,Telangana,500034,India,2024-01-25,2025-01-01T00:00:00Z
+CUS-113,Suresh,Iyer,suresh.iyer@example.com,+91-9100000013,MALE,1986-03-05,GOLD,19 T Nagar,Chennai,Tamil Nadu,600017,India,2019-05-12,2025-01-01T00:00:00Z
+CUS-114,Pooja,Agarwal,pooja.agarwal@example.com,+91-9100000014,FEMALE,1994-01-22,STANDARD,27 Civil Lines,Delhi,Delhi,110054,India,2023-08-07,2025-01-01T00:00:00Z
+CUS-115,Manoj,Tiwari,manoj.tiwari@example.com,+91-9100000015,MALE,1991-11-09,SILVER,12 Andheri West,Mumbai,Maharashtra,400058,India,2021-07-16,2025-01-01T00:00:00Z
+CUS-101,Rohan,Verma,rohan.verma@example.com,+91-9100000001,MALE,1991-03-12,GOLD,14 Marine Drive,Mumbai,Maharashtra,400020,India,2021-02-10,2025-01-01T00:00:00Z
+CUS-116,,Kapoor,missingname@example.com,+91-9100000016,FEMALE,1995-05-05,STANDARD,10 Park Street,Kolkata,West Bengal,700016,India,2023-03-03,2025-01-01T00:00:00Z
+CUS-117,Farhan,Ahmed,farhan.ahmed@example.com,+91-9100000017,XYZ,1990-07-07,STANDARD,21 Church Street,Bengaluru,Karnataka,560001,India,2022-09-09,2025-01-01T00:00:00Z

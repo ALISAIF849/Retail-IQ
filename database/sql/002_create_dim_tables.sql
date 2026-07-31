@@ -66,7 +66,12 @@ CREATE TABLE IF NOT EXISTS dim_customer (
     is_active         BOOLEAN       NOT NULL DEFAULT TRUE,
     created_at        TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ   NOT NULL DEFAULT now(),
-    CONSTRAINT chk_dim_customer_expiry CHECK (expiry_date IS NULL OR expiry_date > effective_date)
+    -- >= not >: these columns are DATE-grain (not TIMESTAMPTZ), so a second
+    -- change to the same customer on the same calendar day is legitimate
+    -- and must be allowed to expire a row on its own effective_date. Found
+    -- via live SCD2 testing in Sprint 3 (etl/loader.py's load_customer_scd2)
+    -- — a same-day update raised this constraint with the original `>`.
+    CONSTRAINT chk_dim_customer_expiry CHECK (expiry_date IS NULL OR expiry_date >= effective_date)
 );
 
 -- Only one "current" version per natural customer key — enforced with a

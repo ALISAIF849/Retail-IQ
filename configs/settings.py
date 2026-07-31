@@ -9,20 +9,23 @@ malformed, instead of failing deep inside unrelated code at runtime.
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "staging", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
 
 class Settings(BaseSettings):
     """Base application settings.
 
-    Database, API, and AI-provider settings are added in the sprints that
-    introduce those components (Sprint 2, 7, 8) rather than stubbed out here
-    ahead of need.
+    API and AI-provider settings are added in the sprints that introduce
+    those components (Sprint 7, 8) rather than stubbed out here ahead of need.
     """
 
     model_config = SettingsConfigDict(
@@ -36,9 +39,36 @@ class Settings(BaseSettings):
     environment: Environment = "development"
     log_level: LogLevel = "INFO"
 
+    # --- Database (Sprint 2/3) ---
+    # Individual fields, not a single DATABASE_URL, because docker-compose.yml
+    # already reads POSTGRES_USER/PASSWORD/DB directly — one set of env vars
+    # configures both the container and the app that connects to it.
+    postgres_host: str = "localhost"
+    postgres_port: int = 5433
+    postgres_user: str = "retailiq"
+    postgres_password: SecretStr = SecretStr("retailiq_dev_password")
+    postgres_db: str = "retailiq"
+
+    # --- ETL (Sprint 3) ---
+    etl_raw_data_dir: Path = REPO_ROOT / "etl" / "data" / "raw"
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def database_url(self) -> str:
+        """SQLAlchemy connection URL, built from the individual postgres_* fields.
+
+        Never logged or printed directly — SecretStr keeps the password out of
+        repr()/str() output, so anyone tempted to `logger.info(settings)` for
+        debugging doesn't accidentally leak it.
+        """
+        password = self.postgres_password.get_secret_value()
+        return (
+            f"postgresql+psycopg2://{self.postgres_user}:{password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
 
 
 @lru_cache

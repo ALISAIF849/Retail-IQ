@@ -41,3 +41,23 @@ def test_invalid_environment_value_is_rejected(monkeypatch):
 
 def test_get_settings_is_cached():
     assert get_settings() is get_settings()
+
+
+def test_database_url_builds_connection_string():
+    settings = Settings(
+        _env_file=None,
+        postgres_host="db.example.com",
+        postgres_port=5432,
+        postgres_user="myuser",
+        postgres_password="mypassword",
+        postgres_db="mydb",
+    )
+    assert (
+        settings.database_url == "postgresql+psycopg2://myuser:mypassword@db.example.com:5432/mydb"
+    )
+
+
+def test_postgres_password_is_not_exposed_in_repr():
+    settings = Settings(_env_file=None, postgres_password="super-secret")
+    assert "super-secret" not in repr(settings.postgres_password)
+    assert "super-secret" not in str(settings)

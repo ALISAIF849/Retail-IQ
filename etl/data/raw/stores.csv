@@ -1,0 +1,7 @@
+store_id,store_name,store_type,address_line1,city,state,postal_code,country,region,open_date,is_active,updated_at
+STR-101,RetailIQ Flagship Mumbai,FLAGSHIP,12 Linking Road,Mumbai,Maharashtra,400050,India,West,2019-03-15,True,2025-01-01T00:00:00Z
+STR-102,RetailIQ Standard Delhi,STANDARD,45 Connaught Place,Delhi,Delhi,110001,India,North,2020-06-01,True,2025-01-01T00:00:00Z
+STR-103,RetailIQ Standard Bengaluru,STANDARD,78 MG Road,Bengaluru,Karnataka,560001,India,South,2020-09-20,True,2025-01-01T00:00:00Z
+STR-104,RetailIQ Outlet Pune,OUTLET,23 FC Road,Pune,Maharashtra,411005,India,West,2021-11-10,True,2025-01-01T00:00:00Z
+STR-105,RetailIQ Online,ONLINE,,Bengaluru,Karnataka,560002,India,South,2022-01-01,True,2025-01-01T00:00:00Z
+STR-106,RetailIQ Mega Store Test,MEGA,1 Test Avenue,Nagpur,Maharashtra,440001,India,West,2024-05-01,True,2025-01-01T00:00:00Z

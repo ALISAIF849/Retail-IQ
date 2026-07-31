@@ -1,0 +1,10 @@
+supplier_id,supplier_name,contact_name,email,phone,address_line1,city,state,country,lead_time_days,is_active,updated_at
+SUP-101,Everest Textiles Pvt Ltd,Ramesh Iyer,ramesh@everesttex.example,+91-9820011122,,Mumbai,Maharashtra,India,7,True,2025-01-01T00:00:00Z
+SUP-102,Northline Electronics,Priya Nair,priya@northline.example,+91-9830022233,,Delhi,Delhi,India,14,True,2025-01-01T00:00:00Z
+SUP-103,Deccan Footwear Co,Arjun Rao,arjun@deccanfw.example,+91-9840033344,,Bengaluru,Karnataka,India,10,True,2025-01-01T00:00:00Z
+SUP-104,Coastal Home Goods,Meera Pillai,meera@coastalhome.example,+91-9850044455,,Kochi,Kerala,India,12,True,2025-01-01T00:00:00Z
+SUP-105,Himalayan Sportswear,Karan Thapa,karan@himalayansport.example,+91-9860055566,,Chandigarh,Punjab,India,9,True,2025-01-01T00:00:00Z
+SUP-106,Sunrise Beauty Supplies,Anita Desai,anita@sunrisebeauty.example,+91-9870066677,,Ahmedabad,Gujarat,India,6,True,2025-01-01T00:00:00Z
+SUP-107,Metro Kitchenware Ltd,Vikram Seth,vikram@metrokitchen.example,+91-9880077788,,Pune,Maharashtra,India,11,True,2025-01-01T00:00:00Z
+SUP-108,Bharat Toys & Games,Sanjana Rao,sanjana@bharattoys.example,+91-9890088899,,Chennai,Tamil Nadu,India,8,True,2025-01-01T00:00:00Z
+SUP-109,Bad Data Supplier Co,Test Contact,test@baddata.example,+91-9000000000,,Mumbai,Maharashtra,India,-5,True,2025-01-01T00:00:00Z

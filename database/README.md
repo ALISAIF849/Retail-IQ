@@ -131,6 +131,8 @@ Every dimension has an `IDENTITY`-generated surrogate key (`customer_key`, `prod
 
 `dim_customer` tracks history (`effective_date`, `expiry_date`, `is_current`) because "what was this customer's loyalty tier before their most recent upgrade" is a real analytical question (e.g., did the upgrade change spending behavior?). The other five dimensions use Type 1 (overwrite in place) — tracking full history on every dimension would add complexity with no corresponding business question driving it in this project's scope. This is a judgment call every real warehouse team makes per-dimension, not a rule applied uniformly.
 
+> **Updated in Sprint 3:** the original `expiry_date > effective_date` CHECK constraint broke on legitimate same-day updates (these columns are `DATE`, not `TIMESTAMPTZ`) — found by actually exercising the SCD2 path against a live database, not by reading the DDL. Now `>=`. Full story in [`etl/README.md`](../etl/README.md#bugs-found-by-running-this-against-a-real-database).
+
 **Enforcing "one current row per customer"** can't use a plain `UNIQUE(customer_id)` constraint — that would forbid the historical rows SCD2 requires. Instead: `CREATE UNIQUE INDEX ... ON dim_customer(customer_id) WHERE is_current` — a **partial index**, which only enforces uniqueness among rows matching the predicate.
 
 ### Two fact table grains, deliberately

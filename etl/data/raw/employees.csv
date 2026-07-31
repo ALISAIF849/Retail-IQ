@@ -1,0 +1,12 @@
+employee_id,first_name,last_name,email,phone,job_title,department,store_id,manager_employee_id,hire_date,is_active,updated_at
+EMP-101,Aditya,Sharma,aditya.sharma@retailiq.example,+91-9700000001,Regional Manager,Operations,,,2018-04-01,True,2025-01-01T00:00:00Z
+EMP-102,Neha,Verma,neha.verma@retailiq.example,+91-9700000002,Store Manager,Operations,STR-101,EMP-101,2019-05-10,True,2025-01-01T00:00:00Z
+EMP-103,Rohit,Malhotra,rohit.malhotra@retailiq.example,+91-9700000003,Store Manager,Operations,STR-102,EMP-101,2020-07-01,True,2025-01-01T00:00:00Z
+EMP-104,Kavya,Reddy,kavya.reddy@retailiq.example,+91-9700000004,Store Manager,Operations,STR-103,EMP-101,2020-10-15,True,2025-01-01T00:00:00Z
+EMP-105,Suresh,Patil,suresh.patil@retailiq.example,+91-9700000005,Store Manager,Operations,STR-104,EMP-101,2021-12-01,True,2025-01-01T00:00:00Z
+EMP-106,Divya,Krishnan,divya.krishnan@retailiq.example,+91-9700000006,Store Manager,Operations,STR-105,EMP-101,2022-02-01,True,2025-01-01T00:00:00Z
+EMP-107,Ishaan,Bose,ishaan.bose@retailiq.example,+91-9700000007,Sales Associate,Sales,STR-101,EMP-102,2022-03-01,True,2025-01-01T00:00:00Z
+EMP-108,Ananya,Kulkarni,ananya.kulkarni@retailiq.example,+91-9700000008,Sales Associate,Sales,STR-102,EMP-103,2022-04-15,True,2025-01-01T00:00:00Z
+EMP-109,Farhan,Sheikh,farhan.sheikh@retailiq.example,+91-9700000009,Sales Associate,Sales,STR-103,EMP-104,2022-06-01,True,2025-01-01T00:00:00Z
+EMP-110,Pooja,Joshi,pooja.joshi@retailiq.example,+91-9700000010,Sales Associate,Sales,STR-104,EMP-105,2022-08-20,True,2025-01-01T00:00:00Z
+EMP-110,Pooja,Joshi,pooja.joshi@retailiq.example,+91-9700000010,Sales Associate,Sales,STR-104,EMP-105,2022-08-20,True,2025-01-01T00:00:00Z

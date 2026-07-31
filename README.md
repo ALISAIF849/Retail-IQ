@@ -8,13 +8,13 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 2 in progress** — PostgreSQL data warehouse (star schema).
+🚧 **Sprint 3 in progress** — ETL pipeline.
 
 | Sprint | Area | Status |
 |---|---|---|
 | 1 | Repository foundation & environment setup | ✅ Done |
-| 2 | PostgreSQL data warehouse (star schema) | 🚧 In progress |
-| 3 | ETL pipeline | ⬜ Not started |
+| 2 | PostgreSQL data warehouse (star schema) | ✅ Done |
+| 3 | ETL pipeline | 🚧 In progress |
 | 4 | Advanced SQL analytics | ⬜ Not started |
 | 5 | Power BI dashboards | ⬜ Not started |
 | 6 | Machine learning models | ⬜ Not started |
@@ -29,6 +29,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 - **Language:** Python 3.10+
 - **Database:** PostgreSQL 16
 - **API:** FastAPI
+- **ETL:** pandas, SQLAlchemy
 - **BI:** Power BI
 - **ML:** scikit-learn, pandas
 - **AI:** LangChain, FAISS
@@ -80,6 +81,9 @@ pytest
 # 4. Start the local PostgreSQL warehouse and build the schema (Sprint 2+)
 docker compose up -d postgres
 psql -h localhost -p 5433 -U retailiq -d retailiq -f database/run_all.sql
+
+# 5. Run the ETL pipeline to load sample source data (Sprint 3+)
+python -m etl.run_etl --full-refresh
 ```
 
 ## Configuration

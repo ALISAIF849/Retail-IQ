@@ -7,5 +7,6 @@
 \i database/sql/003_create_fact_tables.sql
 \i database/sql/004_create_indexes.sql
 \i database/sql/005_table_comments.sql
+\i database/sql/006_create_etl_control.sql
 \i database/seeds/001_seed_dimensions.sql
 \i database/seeds/002_seed_facts.sql

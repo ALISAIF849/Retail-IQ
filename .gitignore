@@ -37,13 +37,17 @@ logs/*.log.*
 !logs/.gitkeep
 
 # --- Data (raw/processed data is never committed to git) ---
+# Blanket-ignore CSV/Parquet (real extracts, exports, ML data dumps), but
+# etl/data/raw/*.csv are deliberately-authored sample source files that are
+# part of the repo itself — same idea as database/seeds/*.sql — so they're
+# excluded from the ignore rule, not generated output to keep out of git.
 database/data/raw/*
 database/data/processed/*
 !database/data/raw/.gitkeep
 !database/data/processed/.gitkeep
 *.csv
 *.parquet
-!**/sample_data/*.csv
+!etl/data/raw/*.csv
 
 # --- ML artifacts (large binaries belong in a model registry, not git) ---
 ml/models/artifacts/*
