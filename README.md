@@ -8,7 +8,7 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 
 ## Status
 
-🚧 **Sprint 9 up next** — testing hardening.
+🚧 **Sprint 10 up next** — CI/CD.
 
 | Sprint | Area | Status |
 |---|---|---|
@@ -20,9 +20,9 @@ This repository is built incrementally, sprint by sprint, as it would be inside 
 | 6 | Machine learning models | ✅ Done — see [`ml/README.md`](ml/README.md) for a data-volume note |
 | 7 | FastAPI backend | ✅ Done — see [`api/README.md`](api/README.md) |
 | 8 | AI assistant (LangChain / Claude) | ✅ Done — see [`ai/README.md`](ai/README.md) |
-| 9 | Testing hardening | ⬜ Not started |
-| 10 | Docker & CI/CD | ⬜ Not started |
-| 11 | Deployment & monitoring | ⬜ Not started |
+| 9 | Containerization & deployment | ✅ Done — see [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md) |
+| 10 | CI/CD | ⬜ Not started |
+| 11 | Monitoring & observability | ⬜ Not started |
 
 ## Tech stack
 
@@ -61,6 +61,18 @@ RetailIQ/
 ```
 
 ## Getting started (development environment)
+
+**Quickest path (Docker Compose, Sprint 9+):** runs Postgres and the API together, with live-reload.
+
+```bash
+git clone https://github.com/ALISAIF849/Retail-IQ.git && cd Retail-IQ
+cp .env.example .env   # fill in real values — see .env.example
+docker compose up -d --build
+psql -h localhost -p 5433 -U retailiq -d retailiq -f database/run_all.sql   # one-time schema bootstrap
+curl http://localhost:8000/health
+```
+
+See [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md) for environment variables, health checks, logging, and the production configuration. The rest of this section is the non-Docker, run-everything-directly-on-the-host path — useful for working on one layer (ETL, ML, analytics) without the API container running at all.
 
 **Prerequisites:** Python 3.10+, Git, Docker (for PostgreSQL).
 

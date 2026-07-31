@@ -12,13 +12,19 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "staging", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# The literal dev-only defaults below — compared against at startup so a
+# production deploy that forgot to override them fails immediately instead
+# of running with a secret anyone can read straight out of this file.
+_DEV_SECRET_KEY = "dev-only-insecure-secret-change-me"
+_DEV_POSTGRES_PASSWORD = "retailiq_dev_password"
 
 
 class Settings(BaseSettings):
@@ -73,6 +79,30 @@ class Settings(BaseSettings):
     # something to hardcode here.
     ai_model: str = "claude-opus-5"
     ai_max_tokens: int = 4096
+
+    @model_validator(mode="after")
+    def _forbid_dev_secrets_in_production(self) -> "Settings":
+        """Sprint 9 production-safety guard: refuse to even construct a
+        Settings object with ENVIRONMENT=production while either secret is
+        still its insecure development default. Every prior secret-bearing
+        field in this file has a safe-for-local-dev default so the app runs
+        out of the box — but "safe for local dev" and "safe once deployed"
+        are different bars, and nothing else in the codebase would have
+        caught someone deploying with the dev default still in place.
+        """
+        if self.environment == "production":
+            if self.secret_key.get_secret_value() == _DEV_SECRET_KEY:
+                raise ValueError(
+                    "SECRET_KEY is still the insecure development default — set a real "
+                    "secret via the environment before running with ENVIRONMENT=production."
+                )
+            if self.postgres_password.get_secret_value() == _DEV_POSTGRES_PASSWORD:
+                raise ValueError(
+                    "POSTGRES_PASSWORD is still the insecure development default — set a "
+                    "real password via the environment before running with "
+                    "ENVIRONMENT=production."
+                )
+        return self
 
     @property
     def is_production(self) -> bool:

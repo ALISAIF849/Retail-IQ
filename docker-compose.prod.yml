@@ -1,0 +1,42 @@
+# Production overrides — apply explicitly alongside the base file:
+#
+#   SECRET_KEY=... POSTGRES_PASSWORD=... \
+#     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Passing -f explicitly like this means docker-compose.override.yml (dev
+# bind-mounts + --reload) is NOT auto-loaded, so the two never mix.
+#
+# Secrets: SECRET_KEY and POSTGRES_PASSWORD must come from real shell/CI
+# environment variables at deploy time — a secrets manager, CI/CD variable
+# injection, etc. This is spelled out explicitly below (not left to
+# docker-compose.yml's `env_file: .env`) for a reason found by actually
+# running this: `env_file` reads a file's contents literally and is NOT
+# affected by shell-exported variables, so a shell export alone would
+# silently have no effect on the api service while still working (via
+# Compose's own ${VAR} interpolation) on the postgres service below —
+# a confusing, easy-to-miss split. Naming both here as `${VAR:?...}`
+# means Compose itself refuses to start if either is unset, and both
+# services then read from the exact same shell/CI-provided value.
+# configs/settings.py adds a second, independent layer: it refuses to even
+# construct its Settings object with ENVIRONMENT=production if either
+# secret still equals its insecure development default, so a *wrong* (not
+# just missing) value also fails loudly, at application startup.
+services:
+  postgres:
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set for a production deploy}
+
+  api:
+    restart: always
+    environment:
+      ENVIRONMENT: production
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set for a production deploy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set for a production deploy}
+    # Multiple worker processes instead of --reload's single dev process —
+    # `command` is replaced wholesale by Compose (not merged), so this
+    # fully supersedes both the Dockerfile's CMD and the override file's
+    # dev command, whichever would otherwise apply.
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]

@@ -19,5 +19,39 @@ services:
       timeout: 5s
       retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    container_name: retailiq-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Inside the Compose network the API reaches Postgres by service name
+      # on its container-internal port. .env's POSTGRES_HOST/PORT are tuned
+      # for host-side tools (psql, pytest) hitting the published
+      # localhost:5433 above — these two always win over whatever env_file
+      # sets, deliberately, so the container never tries "localhost".
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   retailiq_pgdata:

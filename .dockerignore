@@ -1,0 +1,41 @@
+# Keeps the build context small and, more importantly, keeps secrets and
+# irrelevant history out of the image entirely — even though docker/api/
+# Dockerfile only explicitly COPYs api/, configs/, and etl/, this is a
+# defense-in-depth backstop against a future Dockerfile change that COPYs
+# more broadly.
+
+.git/
+.github/
+
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+.env
+.env.*
+!.env.example
+
+logs/*.log
+logs/*.log.*
+
+ml/artifacts/*
+ai/reports/*
+*.pkl
+*.joblib
+*.csv
+*.parquet
+
+tests/
+docs/
+dashboard/
+.vscode/
+.idea/

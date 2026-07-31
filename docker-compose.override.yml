@@ -1,0 +1,16 @@
+# Auto-loaded by `docker compose` alongside docker-compose.yml — no -f flag
+# needed. Adds local-dev conveniences (live code reload against the host
+# source tree) on top of the base file's otherwise production-safe
+# defaults.
+#
+# This file is skipped automatically whenever docker-compose.yml is
+# referenced with explicit -f flags instead (e.g. the production command in
+# docker/DEPLOYMENT.md), so these bind mounts and --reload never leak into
+# a production run by accident.
+services:
+  api:
+    volumes:
+      - ./api:/app/api
+      - ./configs:/app/configs
+      - ./etl:/app/etl
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

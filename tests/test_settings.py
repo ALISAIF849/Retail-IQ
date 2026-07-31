@@ -24,6 +24,11 @@ def test_defaults_load_without_env_file(monkeypatch, tmp_path):
 def test_env_vars_override_defaults(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
+    # Production also requires real secrets — see the dedicated tests below —
+    # so this test supplies safe ones just to isolate what it's actually
+    # checking (env vars overriding non-secret defaults).
+    monkeypatch.setenv("SECRET_KEY", "a-real-production-secret")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "a-real-production-password")
 
     settings = Settings(_env_file=None)
 
@@ -70,3 +75,40 @@ def test_ai_settings_default_to_no_key_and_opus(monkeypatch):
     assert settings.anthropic_api_key is None
     assert settings.ai_model == "claude-opus-5"
     assert settings.ai_max_tokens > 0
+
+
+def test_production_rejects_default_secret_key(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "a-real-production-password")
+    # SECRET_KEY deliberately left at its insecure development default.
+
+    with pytest.raises(ValidationError, match="SECRET_KEY"):
+        Settings(_env_file=None)
+
+
+def test_production_rejects_default_postgres_password(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("SECRET_KEY", "a-real-production-secret")
+    # POSTGRES_PASSWORD deliberately left at its insecure development default.
+
+    with pytest.raises(ValidationError, match="POSTGRES_PASSWORD"):
+        Settings(_env_file=None)
+
+
+def test_production_accepts_real_secrets(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("SECRET_KEY", "a-real-production-secret")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "a-real-production-password")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.is_production is True
+
+
+def test_development_allows_default_secrets(monkeypatch):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+
+    settings = Settings(_env_file=None)  # environment defaults to "development"
+
+    assert settings.is_production is False

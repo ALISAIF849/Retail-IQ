@@ -1,0 +1,28 @@
+# Runtime dependencies for the containerized API service ONLY
+# (docker/api/Dockerfile). A deliberate subset of the root requirements.txt —
+# excludes dev tooling (pytest, black, isort, flake8, pre-commit) and the
+# ML/AI stacks (scikit-learn, anthropic, langchain-core, faiss-cpu) that
+# api/ never imports at runtime. Keeping this list scoped to what the image
+# actually needs keeps the build faster, the image smaller, and the
+# dependency surface smaller to patch/scan.
+#
+# Version pins are kept identical to requirements.txt for the packages both
+# files share — if you bump one, bump the other.
+
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+python-dotenv>=1.0,<2
+
+# api/schemas/*.py imports shared enum values from etl.validators, which is
+# why pandas (an etl/ dependency) is needed here even though the API itself
+# never touches a DataFrame.
+pandas>=2.2,<3
+SQLAlchemy>=2.0,<3
+psycopg2-binary>=2.9,<3
+email-validator>=2.1,<3
+
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+pyjwt>=2.8,<3
+bcrypt>=4.1,<5
+python-multipart>=0.0.9,<1
