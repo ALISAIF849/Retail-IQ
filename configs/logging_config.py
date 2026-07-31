@@ -28,13 +28,13 @@ BACKUP_COUNT = 5  # keep 5 rotated files before discarding the oldest
 
 
 def setup_logging(settings: Settings | None = None) -> None:
-    """Configure the root logger with console + rotating file handlers.
+    """Configure the root logger with a console handler, plus a rotating
+    file handler where the filesystem actually allows it.
 
     Idempotent: calling this more than once (e.g. in tests) will not
     duplicate handlers.
     """
     settings = settings or get_settings()
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
     root_logger = logging.getLogger()
     root_logger.setLevel(settings.log_level)
@@ -51,10 +51,24 @@ def setup_logging(settings: Settings | None = None) -> None:
     console_handler.setFormatter(formatter)
     root_logger.addHandler(console_handler)
 
-    file_handler = RotatingFileHandler(
-        LOG_FILE, maxBytes=MAX_BYTES, backupCount=BACKUP_COUNT, encoding="utf-8"
-    )
-    file_handler.setFormatter(formatter)
-    root_logger.addHandler(file_handler)
+    # Serverless platforms (Vercel, AWS Lambda, ...) ship a read-only
+    # deployment filesystem — only /tmp (if that) is writable, and it's wiped
+    # between cold starts anyway, so a persistent rotating file there buys
+    # nothing. Rather than hard-coding a platform check, degrade gracefully
+    # on whatever OSError a read-only or missing filesystem raises: the
+    # console handler above already reaches the platform's own log
+    # capture (`docker logs`, Vercel's function logs, etc.), so file logging
+    # is a local-dev nicety, not a hard requirement.
+    try:
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        file_handler = RotatingFileHandler(
+            LOG_FILE, maxBytes=MAX_BYTES, backupCount=BACKUP_COUNT, encoding="utf-8"
+        )
+        file_handler.setFormatter(formatter)
+        root_logger.addHandler(file_handler)
+    except OSError as exc:
+        root_logger.warning(
+            "File logging disabled (%s) — continuing with console output only.", exc
+        )
 
     root_logger._retailiq_configured = True

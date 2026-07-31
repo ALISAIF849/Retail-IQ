@@ -62,6 +62,47 @@ def test_database_url_builds_connection_string():
     )
 
 
+def test_database_url_appends_sslmode_when_set():
+    settings = Settings(
+        _env_file=None,
+        postgres_host="ep-example.aws.neon.tech",
+        postgres_port=5432,
+        postgres_user="myuser",
+        postgres_password="mypassword",
+        postgres_db="mydb",
+        postgres_sslmode="require",
+    )
+    assert settings.database_url == (
+        "postgresql+psycopg2://myuser:mypassword@ep-example.aws.neon.tech:5432/mydb"
+        "?sslmode=require"
+    )
+
+
+def test_database_url_env_override_takes_priority(monkeypatch):
+    monkeypatch.setenv(
+        "DATABASE_URL", "postgresql+psycopg2://neon-user:neon-pass@ep-x.neon.tech/db"
+    )
+    settings = Settings(_env_file=None, postgres_host="ignored-host")
+
+    assert settings.database_url == "postgresql+psycopg2://neon-user:neon-pass@ep-x.neon.tech/db"
+
+
+def test_production_with_database_url_override_skips_postgres_password_check(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("SECRET_KEY", "a-real-production-secret")
+    monkeypatch.setenv(
+        "DATABASE_URL", "postgresql+psycopg2://neon-user:neon-pass@ep-x.neon.tech/db"
+    )
+    # POSTGRES_PASSWORD deliberately left at its insecure development default
+    # — irrelevant here since DATABASE_URL is what's actually used to connect.
+    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.is_production is True
+    assert settings.database_url == "postgresql+psycopg2://neon-user:neon-pass@ep-x.neon.tech/db"
+
+
 def test_postgres_password_is_not_exposed_in_repr():
     settings = Settings(_env_file=None, postgres_password="super-secret")
     assert "super-secret" not in repr(settings.postgres_password)
@@ -89,6 +130,7 @@ def test_production_rejects_default_secret_key(monkeypatch):
 def test_production_rejects_default_postgres_password(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("SECRET_KEY", "a-real-production-secret")
+    monkeypatch.delenv("DATABASE_URL", raising=False)  # guard applies to the postgres_* path only
     # POSTGRES_PASSWORD deliberately left at its insecure development default.
 
     with pytest.raises(ValidationError, match="POSTGRES_PASSWORD"):

@@ -9,6 +9,7 @@ import logging
 
 import pytest
 
+import configs.logging_config as logging_config
 from configs.logging_config import setup_logging
 from configs.settings import Settings
 
@@ -58,3 +59,23 @@ def test_setup_logging_honors_configured_log_level():
     setup_logging(Settings(_env_file=None, log_level="WARNING"))
 
     assert logging.getLogger().level == logging.WARNING
+
+
+def test_setup_logging_degrades_gracefully_on_read_only_filesystem(monkeypatch):
+    """Serverless platforms (Vercel, Lambda) ship a read-only deployment
+    filesystem — setup_logging() must not raise, and the console handler
+    (the one that actually reaches the platform's log capture) must still
+    be attached.
+    """
+
+    def _raise_read_only(*args, **kwargs):
+        raise OSError("Read-only file system")
+
+    monkeypatch.setattr(logging_config, "RotatingFileHandler", _raise_read_only)
+
+    setup_logging(Settings(_env_file=None))
+
+    root = logging.getLogger()
+    handler_types = {type(h).__name__ for h in root.handlers}
+    assert "StreamHandler" in handler_types
+    assert "RotatingFileHandler" not in handler_types

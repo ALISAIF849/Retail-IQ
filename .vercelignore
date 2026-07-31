@@ -1,0 +1,46 @@
+# Vercel deploys the whole repo by default and bundles whatever the single
+# Python function (api/main.py) can reach — there's no automatic
+# tree-shaking for Python, so excluding what the deployed API never
+# imports keeps the upload and bundle size down. Mirrors .dockerignore's
+# reasoning for the same "one deployable service, one lean footprint" goal.
+
+.git/
+.github/
+
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+.env
+.env.*
+!.env.example
+
+logs/
+tests/
+docs/
+dashboard/
+docker/
+scripts/
+monitoring/
+
+# ai/ and ml/ are not imported by api/main.py at runtime (see
+# docker/api/requirements.txt's own note on this) — excluding them here
+# keeps the deployed function from bundling scikit-learn/faiss-cpu/groq/
+# langchain-core, none of which the web API itself needs.
+ai/
+ml/
+analytics/
+database/
+
+*.pkl
+*.joblib
+*.csv
+*.parquet

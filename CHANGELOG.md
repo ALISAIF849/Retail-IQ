@@ -2,6 +2,15 @@
 
 All notable changes to RetailIQ are recorded here, one entry per sprint. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet cut version-numbered releases (see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)), so entries are grouped by sprint instead.
 
+## Unreleased — Vercel deployment support
+
+- Added `vercel.json`, `.vercelignore`, and `.python-version` (3.12 — Vercel's minimum supported version; the project targets 3.10 locally but is 3.12-compatible) so the existing `api/` FastAPI app deploys as a Vercel Function with no restructuring.
+- Added `DATABASE_URL` (+ `POSTGRES_SSLMODE`) support to `configs/settings.py` for managed Postgres providers (Neon, Supabase, ...) that hand you one connection string instead of separate host/port/user/password fields. Takes priority over the individual `POSTGRES_*` fields when set.
+- **Real bug found and fixed before it shipped:** the Sprint 9 production-safety guard (refuses `ENVIRONMENT=production` with a dev-default secret) would have falsely rejected a `DATABASE_URL`-based deploy, since `POSTGRES_PASSWORD` is simply unused in that path. Guard now skips that specific check when `DATABASE_URL` is set.
+- **Real bug found and fixed before it shipped:** `configs/logging_config.py` unconditionally created a rotating file handler, which would raise on Vercel's read-only deployment filesystem and take the whole function down on first request. Now degrades gracefully to console-only logging on any `OSError` there.
+- `api/database.py` uses `NullPool` when `ENVIRONMENT=production`, the recommended pairing with a managed provider's own connection pooler (e.g. Neon's PgBouncer) in a serverless process.
+- Added `docs/VERCEL_DEPLOYMENT.md`: Neon setup, schema bootstrap against a remote DB, Vercel import steps, environment variables, and an explicit table of what does/doesn't deploy this way (`ai/`, `ml/`, ETL, and Power BI don't).
+
 ## Unreleased — AI provider swap (Anthropic → Groq)
 
 - Switched `ai/llm_client.py` from Anthropic's Claude to Groq (free-tier-friendly, OpenAI-compatible chat completions) — the configured Anthropic account turned out to have no usable API credit. Also updated `configs/settings.py` (`anthropic_api_key` → `groq_api_key`, default model → `llama-3.3-70b-versatile`), `requirements.txt`, `.env.example`, and `tests/test_ai_llm_client.py`.

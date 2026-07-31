@@ -15,11 +15,27 @@ from collections.abc import Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from configs.settings import get_settings
 
 settings = get_settings()
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+
+# In production (Vercel + a managed Postgres provider — see
+# docs/VERCEL_DEPLOYMENT.md) this engine is constructed fresh on every cold
+# start, and the real connection pooling happens one layer down at the
+# provider's own proxy (Neon's PgBouncer-based pooler, etc.). Layering
+# SQLAlchemy's own QueuePool on top of that in a short-lived serverless
+# process mostly just holds idle connections against the provider's
+# concurrent-connection cap for no benefit — NullPool (open on checkout,
+# close on return) is the recommended pairing. Local/dev keeps the default
+# QueuePool, where a long-lived `uvicorn --reload` process actually benefits
+# from reusing connections.
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    poolclass=NullPool if settings.is_production else None,
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 

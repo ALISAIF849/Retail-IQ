@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "staging", "production"]
@@ -54,6 +54,20 @@ class Settings(BaseSettings):
     postgres_user: str = "retailiq"
     postgres_password: SecretStr = SecretStr("retailiq_dev_password")
     postgres_db: str = "retailiq"
+    # e.g. "require" for managed providers (Neon, Supabase, ...) that mandate
+    # TLS. Empty means omit the query param entirely — local Postgres via
+    # Docker Compose doesn't need or support it.
+    postgres_sslmode: str = ""
+
+    # Full connection string override (env: DATABASE_URL) for managed
+    # Postgres providers that hand you one URL instead of separate
+    # host/port/user/password fields (Neon, Supabase, Railway, ...) — see
+    # docs/VERCEL_DEPLOYMENT.md. Takes priority over postgres_* above when
+    # set; left unset, database_url is built from the individual fields as
+    # before. A dedicated field (not named ``database_url``) because that
+    # name is already the computed property below — Pydantic can't have a
+    # settings field and a property share a name.
+    database_url_env: str | None = Field(default=None, validation_alias="DATABASE_URL")
 
     # --- ETL (Sprint 3) ---
     etl_raw_data_dir: Path = REPO_ROOT / "etl" / "data" / "raw"
@@ -97,7 +111,16 @@ class Settings(BaseSettings):
                     "SECRET_KEY is still the insecure development default — set a real "
                     "secret via the environment before running with ENVIRONMENT=production."
                 )
-            if self.postgres_password.get_secret_value() == _DEV_POSTGRES_PASSWORD:
+            # Skipped when a DATABASE_URL override is set: that override
+            # carries its own (already-real) credentials, so postgres_password
+            # is simply unused — flagging it would be a false positive that
+            # would incorrectly block a legitimate managed-Postgres deploy
+            # (e.g. Neon on Vercel) whose real secret lives in DATABASE_URL,
+            # not POSTGRES_PASSWORD.
+            if (
+                self.database_url_env is None
+                and self.postgres_password.get_secret_value() == _DEV_POSTGRES_PASSWORD
+            ):
                 raise ValueError(
                     "POSTGRES_PASSWORD is still the insecure development default — set a "
                     "real password via the environment before running with "
@@ -111,17 +134,30 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        """SQLAlchemy connection URL, built from the individual postgres_* fields.
+        """SQLAlchemy connection URL.
+
+        Returns ``DATABASE_URL`` verbatim if set (managed-provider path —
+        see ``database_url_env`` above); otherwise builds one from the
+        individual postgres_* fields, appending ``?sslmode=...`` only if
+        ``postgres_sslmode`` is non-empty.
 
         Never logged or printed directly — SecretStr keeps the password out of
         repr()/str() output, so anyone tempted to `logger.info(settings)` for
-        debugging doesn't accidentally leak it.
+        debugging doesn't accidentally leak it. (DATABASE_URL itself is a
+        plain str, not a SecretStr, so avoid logging `settings.database_url`
+        directly if that override is in use.)
         """
+        if self.database_url_env:
+            return self.database_url_env
+
         password = self.postgres_password.get_secret_value()
-        return (
+        url = (
             f"postgresql+psycopg2://{self.postgres_user}:{password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
+        if self.postgres_sslmode:
+            url += f"?sslmode={self.postgres_sslmode}"
+        return url
 
 
 @lru_cache

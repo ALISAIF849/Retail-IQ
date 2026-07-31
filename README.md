@@ -212,7 +212,10 @@ pytest --cov          # run tests with coverage
 
 ## Deployment
 
-See [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md) for the full guide: Dockerfiles, Compose (dev + production overlays), environment variables, health checks, logging, secrets management, database backup/restore, and troubleshooting.
+Two paths, depending on where you want this to run:
+
+- **Self-hosted (Docker Compose)** — see [`docker/DEPLOYMENT.md`](docker/DEPLOYMENT.md): Dockerfiles, Compose (dev + production overlays), environment variables, health checks, logging, secrets management, database backup/restore, and troubleshooting.
+- **Vercel (serverless) + a managed Postgres (Neon)** — see [`docs/VERCEL_DEPLOYMENT.md`](docs/VERCEL_DEPLOYMENT.md): deploys just the `api/` FastAPI service as a Vercel Function against Neon; `ai/`, `ml/`, the ETL pipeline, and Power BI aren't part of this path (see that guide for exactly what is).
 
 ## Release checklist
 
