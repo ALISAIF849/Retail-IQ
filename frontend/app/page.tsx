@@ -1,5 +1,6 @@
 import { DollarSign, Package, Percent, ShoppingCart } from "lucide-react";
 import { api } from "@/lib/api";
+import { AskAI } from "@/components/AskAI";
 import { Header } from "@/components/Header";
 import { KpiCard } from "@/components/KpiCard";
 import { RevenueTrendChart } from "@/components/RevenueTrendChart";
@@ -89,6 +90,7 @@ export default async function DashboardPage() {
           a PostgreSQL warehouse via FastAPI.
         </footer>
       </main>
+      <AskAI />
     </div>
   );
 }

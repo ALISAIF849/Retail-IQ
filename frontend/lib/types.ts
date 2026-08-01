@@ -51,3 +51,11 @@ export interface Product {
   unit_cost: number;
   is_active: boolean;
 }
+
+// Mirrors api/schemas/assistant.py.
+export interface AssistantAskResponse {
+  question: string;
+  sql: string;
+  result: Record<string, unknown>[];
+  insight: string;
+}

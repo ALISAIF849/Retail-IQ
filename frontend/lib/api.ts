@@ -1,4 +1,5 @@
 import type {
+  AssistantAskResponse,
   CategoryRevenue,
   MonthlyRevenue,
   Product,
@@ -35,3 +36,18 @@ export const api = {
   revenueByStore: () => getJSON<StoreRevenue[]>("/reports/revenue-by-store"),
   products: (limit = 20) => getJSON<Product[]>(`/products?limit=${limit}`),
 };
+
+// Called from the client (AskAI is interactive), so it skips getJSON's
+// server-only revalidate cache — a question/answer isn't cacheable data.
+export async function askAssistant(question: string): Promise<AssistantAskResponse> {
+  const res = await fetch(`${API_PREFIX}/assistant/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail ?? `${res.status} ${res.statusText}`);
+  }
+  return res.json() as Promise<AssistantAskResponse>;
+}
