@@ -89,8 +89,17 @@ def get_schema_description(engine: Engine, *, include_base_tables: bool = True) 
 
 
 def _describe_object(inspector, name: str, object_comments: dict, column_comments: dict) -> str:
+    # Schema-qualified deliberately — bare names only resolve if the
+    # connecting role's search_path happens to include `retailiq`, which is
+    # true by accident on local Docker Postgres (the role is itself named
+    # "retailiq", matching Postgres's default "$user" search_path
+    # component) and false on every other host, including Neon
+    # (neondb_owner has no such coincidence). A real deploy surfaced this:
+    # bare-name SQL generated fine and failed at execution with
+    # `psycopg2.errors.UndefinedTable`. Qualifying names here means every
+    # statement the LLM generates is correct regardless of search_path.
     comment = object_comments.get(name)
-    header = f"  - {name}" + (f": {comment}" if comment else "")
+    header = f"  - {SCHEMA_NAME}.{name}" + (f": {comment}" if comment else "")
     columns = inspector.get_columns(name, schema=SCHEMA_NAME)
     column_lines = []
     for col in columns:

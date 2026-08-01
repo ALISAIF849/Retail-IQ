@@ -43,3 +43,16 @@ def test_describe_object_without_comments_still_lists_columns():
 
     assert "some_table" in text
     assert "id (INTEGER)" in text
+
+
+def test_describe_object_schema_qualifies_the_name():
+    """Regression test for a real bug: bare object names only resolved on
+    connections whose search_path happened to include `retailiq` (true by
+    accident locally, false on Neon) — see this function's own comment.
+    """
+    inspector = _FakeInspector(columns=[{"name": "id", "type": "INTEGER"}])
+
+    text = _describe_object(inspector, "dim_product", {}, {})
+
+    assert "retailiq.dim_product" in text
+    assert "- dim_product" not in text  # would match the unqualified name only
