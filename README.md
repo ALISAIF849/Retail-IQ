@@ -10,7 +10,7 @@
 
 RetailIQ ingests raw retail data, models it into a PostgreSQL data warehouse, runs it through an ETL pipeline, exposes it through advanced SQL analytics and Power BI dashboards, trains machine learning models on top of it, serves everything through a FastAPI backend, and lets business users ask questions in plain English through an AI assistant (LangChain + Groq).
 
-This repository is built incrementally, sprint by sprint, as it would be inside a real data engineering team — every sprint's own README documents its design reasoning, and several document real bugs found by validating against real infrastructure rather than trusting code that "looks correct." See [`docs/architecture.md`](docs/architecture.md) for the full roadmap and system design.
+This repository is built incrementally, sprint by sprint, as it would be inside a real data engineering team — every sprint's own README documents its design reasoning, and several document real bugs found by validating against real infrastructure rather than trusting code that "looks correct." See [`docs/architecture.md`](docs/architecture.md) for full road map abd system design.
 
 ## Table of contents
 
