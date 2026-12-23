@@ -114,7 +114,7 @@ Known gaps deliberately deferred beyond this plan (monitoring/observability, TLS
 - **ETL:** pandas, SQLAlchemy
 - **BI:** Power BI
 - **ML:** scikit-learn, pandas
-- **AI:** LangChain, FAISS, Groq (`llama-3.3-70b-versatile`)
+- **AI:** LangChain, FAISS, Groq (`openai/gpt-oss-120b`)
 - **Dashboard:** Next.js, React, TypeScript, Tailwind CSS, Recharts
 - **Config/env:** pydantic-settings, python-dotenv
 - **Testing:** pytest, pytest-cov

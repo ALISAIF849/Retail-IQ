@@ -24,85 +24,84 @@ table fact_returns
 	column return_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: return_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: return_key
 
 	column return_id
 		dataType: string
-		sourceColumn: return_id
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: return_id
 
 	column date_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: date_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: date_key
 
 	column original_sales_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: original_sales_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: original_sales_key
 
 	column customer_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: customer_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: customer_key
 
 	column product_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: product_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: product_key
 
 	column store_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: store_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: store_key
 
 	column employee_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: employee_key
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: employee_key
 
 	column quantity_returned
 		dataType: int64
 		formatString: 0
-		sourceColumn: quantity_returned
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-00000000000a
+		summarizeBy: none
+		sourceColumn: quantity_returned
 
 	column refund_amount
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: refund_amount
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-00000000000b
+		summarizeBy: none
+		sourceColumn: refund_amount
 
 	column return_reason
 		dataType: string
-		sourceColumn: return_reason
-		summarizeBy: none
 		lineageTag: c2000000-0000-4000-8000-00000000000c
+		summarizeBy: none
+		sourceColumn: return_reason
 
 	partition fact_returns = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					fact_returns = retailiq{[Name="fact_returns"]}[Data],
+					fact_returns = Source{[Schema="retailiq", Item="fact_returns"]}[Data],
 					#"Removed Audit Columns" = Table.RemoveColumns(fact_returns, {"created_at"})
 				in
 					#"Removed Audit Columns"

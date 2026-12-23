@@ -114,7 +114,7 @@ def test_ai_settings_default_to_no_key_and_a_groq_model(monkeypatch):
     settings = Settings(_env_file=None)
 
     assert settings.groq_api_key is None
-    assert settings.ai_model == "llama-3.3-70b-versatile"
+    assert settings.ai_model == "openai/gpt-oss-120b"
     assert settings.ai_max_tokens > 0
 
 

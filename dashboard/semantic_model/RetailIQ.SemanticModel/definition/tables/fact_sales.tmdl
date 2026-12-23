@@ -52,106 +52,105 @@ table fact_sales
 	column sales_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: sales_key
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: sales_key
 
 	column sale_id
 		dataType: string
-		sourceColumn: sale_id
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: sale_id
 
 	column sale_line_number
 		dataType: int64
 		formatString: 0
-		sourceColumn: sale_line_number
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: sale_line_number
 
 	column date_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: date_key
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: date_key
 
 	column customer_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: customer_key
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: customer_key
 
 	column product_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: product_key
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: product_key
 
 	column store_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: store_key
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: store_key
 
 	column employee_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: employee_key
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: employee_key
 
 	column quantity_sold
 		dataType: int64
 		formatString: 0
-		sourceColumn: quantity_sold
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-00000000000a
+		summarizeBy: none
+		sourceColumn: quantity_sold
 
 	column unit_price
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: unit_price
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-00000000000b
+		summarizeBy: none
+		sourceColumn: unit_price
 
 	column discount_amount
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: discount_amount
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-00000000000c
+		summarizeBy: none
+		sourceColumn: discount_amount
 
 	column tax_amount
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: tax_amount
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-00000000000d
+		summarizeBy: none
+		sourceColumn: tax_amount
 
 	column total_amount
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: total_amount
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-00000000000e
+		summarizeBy: none
+		sourceColumn: total_amount
 
 	column payment_method
 		dataType: string
-		sourceColumn: payment_method
-		summarizeBy: none
 		lineageTag: c1000000-0000-4000-8000-00000000000f
+		summarizeBy: none
+		sourceColumn: payment_method
 
 	partition fact_sales = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					fact_sales = retailiq{[Name="fact_sales"]}[Data],
+					fact_sales = Source{[Schema="retailiq", Item="fact_sales"]}[Data],
 					#"Removed Audit Columns" = Table.RemoveColumns(fact_sales, {"created_at"})
 				in
 					#"Removed Audit Columns"

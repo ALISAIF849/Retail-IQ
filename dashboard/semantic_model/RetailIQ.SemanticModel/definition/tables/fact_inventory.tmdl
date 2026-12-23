@@ -1,15 +1,15 @@
 table fact_inventory
 	lineageTag: c3000000-0000-4000-8000-000000000001
 
-	measure 'Total Stock On Hand' = SUM ( fact_inventory[quantity_on_hand] )
+	measure 'Total Stock On Hand' = VAR LatestSnapshot = MAX ( fact_inventory[date_key] ) RETURN CALCULATE ( SUM ( fact_inventory[quantity_on_hand] ), fact_inventory[date_key] = LatestSnapshot )
 		formatString: #,0
 		lineageTag: c3000000-0000-4000-8000-000000000101
 
-	measure 'Total Stock Value' = SUM ( fact_inventory[stock_value] )
+	measure 'Total Stock Value' = VAR LatestSnapshot = MAX ( fact_inventory[date_key] ) RETURN CALCULATE ( SUM ( fact_inventory[stock_value] ), fact_inventory[date_key] = LatestSnapshot )
 		formatString: \$#,0.00
 		lineageTag: c3000000-0000-4000-8000-000000000102
 
-	measure 'Products Below Reorder' = CALCULATE ( DISTINCTCOUNT ( fact_inventory[product_key] ), FILTER ( fact_inventory, fact_inventory[quantity_on_hand] < fact_inventory[reorder_level] ) )
+	measure 'Products Below Reorder' = VAR LatestSnapshot = MAX ( fact_inventory[date_key] ) RETURN CALCULATE ( DISTINCTCOUNT ( fact_inventory[product_key] ), FILTER ( fact_inventory, fact_inventory[date_key] = LatestSnapshot && fact_inventory[quantity_on_hand] < fact_inventory[reorder_level] ) )
 		formatString: #,0
 		lineageTag: c3000000-0000-4000-8000-000000000103
 
@@ -28,80 +28,79 @@ table fact_inventory
 	column inventory_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: inventory_key
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: inventory_key
 
 	column date_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: date_key
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: date_key
 
 	column product_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: product_key
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: product_key
 
 	column store_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: store_key
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: store_key
 
 	column supplier_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: supplier_key
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: supplier_key
 
 	column quantity_on_hand
 		dataType: int64
 		formatString: 0
-		sourceColumn: quantity_on_hand
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: quantity_on_hand
 
 	column quantity_on_order
 		dataType: int64
 		formatString: 0
-		sourceColumn: quantity_on_order
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: quantity_on_order
 
 	column reorder_level
 		dataType: int64
 		formatString: 0
-		sourceColumn: reorder_level
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: reorder_level
 
 	column unit_cost
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: unit_cost
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-00000000000a
+		summarizeBy: none
+		sourceColumn: unit_cost
 
 	column stock_value
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: stock_value
-		summarizeBy: none
 		lineageTag: c3000000-0000-4000-8000-00000000000b
+		summarizeBy: none
+		sourceColumn: stock_value
 
 	partition fact_inventory = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					fact_inventory = retailiq{[Name="fact_inventory"]}[Data],
+					fact_inventory = Source{[Schema="retailiq", Item="fact_inventory"]}[Data],
 					#"Removed Audit Columns" = Table.RemoveColumns(fact_inventory, {"created_at"})
 				in
 					#"Removed Audit Columns"

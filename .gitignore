@@ -66,6 +66,8 @@ ai/reports/*
 
 # --- Power BI ---
 dashboard/**/*.pbix.bak
+# Per-user Power BI Desktop cache/settings created when a .pbip is opened
+dashboard/**/.pbi/
 
 # --- Docker ---
 docker/**/*.env

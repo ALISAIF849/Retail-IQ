@@ -1,5 +1,19 @@
 # Power BI Setup Guide
 
+## Quick start (validated against Power BI Desktop 2.160, Dec 2026)
+
+The project now opens and loads real data — the "unverified" caveats below describe its original state and are kept for history.
+
+1. Start the warehouse: `docker compose up -d postgres` (Postgres on `localhost:5433`).
+2. Open [`semantic_model/RetailIQ.pbip`](semantic_model/RetailIQ.pbip) in Power BI Desktop.
+3. Click **Refresh**. First time only: choose **Database** auth and enter `POSTGRES_USER` / `POSTGRES_PASSWORD` from `.env`, click **OK** on the unencrypted-connection prompt (local Postgres has no TLS), and **Run** on the native-query prompt for `mv_customer_rfm`.
+
+The report has four pages: Executive, Sales, Customers, Inventory & Returns.
+
+What had to be fixed to get here (all found by actually opening it): `//` comments are not valid TMDL; the `Parameters` query group was never declared; `dim_employee -> dim_store` made the `fact_sales -> dim_store` path ambiguous (now inactive); the Postgres navigator needs `[Schema=..., Item=...]` in one lookup; materialized views are not listed by the connector (`mv_customer_rfm` uses `Value.NativeQuery`); and the stock measures summed every daily snapshot instead of the latest one. If the RFM segments look incomplete, refresh the views first: `CALL retailiq.sp_refresh_all_materialized_views();`
+
+---
+
 Honest starting point: I (the AI building this repo) cannot operate the Power BI Desktop GUI, and could not open or test any of the files in `semantic_model/` myself. Everything in this sprint was written the way SQL/Python was in every prior sprint — reasoned through carefully and internally consistent — but this is the first sprint's output that has **not** been validated against the real tool. Treat `semantic_model/` as a well-informed best effort, not a guarantee. Two paths forward, in order of how much of that risk they carry.
 
 ## Path A — try opening the project directly (lowest effort, unverified)

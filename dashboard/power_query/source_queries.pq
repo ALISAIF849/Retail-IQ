@@ -27,8 +27,7 @@
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    dim_date = retailiq{[Name="dim_date"]}[Data],
+    dim_date = Source{[Schema="retailiq", Item="dim_date"]}[Data],
     #"Renamed Columns" = Table.RenameColumns(dim_date, {{"full_date", "Date"}}),
     #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"Date", type date}})
 in
@@ -43,8 +42,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    dim_customer = retailiq{[Name="dim_customer"]}[Data],
+    dim_customer = Source{[Schema="retailiq", Item="dim_customer"]}[Data],
     #"Filtered Current" = Table.SelectRows(dim_customer, each [is_current] = true),
     #"Removed SCD2 Columns" = Table.RemoveColumns(#"Filtered Current",
         {"effective_date", "expiry_date", "is_current", "created_at", "updated_at"})
@@ -60,8 +58,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    dim_product = retailiq{[Name="dim_product"]}[Data],
+    dim_product = Source{[Schema="retailiq", Item="dim_product"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(dim_product, {"created_at", "updated_at"})
 in
     #"Removed Audit Columns"
@@ -71,8 +68,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    dim_store = retailiq{[Name="dim_store"]}[Data],
+    dim_store = Source{[Schema="retailiq", Item="dim_store"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(dim_store, {"created_at"})
 in
     #"Removed Audit Columns"
@@ -82,8 +78,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    dim_supplier = retailiq{[Name="dim_supplier"]}[Data],
+    dim_supplier = Source{[Schema="retailiq", Item="dim_supplier"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(dim_supplier, {"created_at"})
 in
     #"Removed Audit Columns"
@@ -93,8 +88,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    dim_employee = retailiq{[Name="dim_employee"]}[Data],
+    dim_employee = Source{[Schema="retailiq", Item="dim_employee"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(dim_employee, {"created_at"})
 in
     #"Removed Audit Columns"
@@ -106,8 +100,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    fact_sales = retailiq{[Name="fact_sales"]}[Data],
+    fact_sales = Source{[Schema="retailiq", Item="fact_sales"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(fact_sales, {"created_at"})
 in
     #"Removed Audit Columns"
@@ -117,8 +110,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    fact_returns = retailiq{[Name="fact_returns"]}[Data],
+    fact_returns = Source{[Schema="retailiq", Item="fact_returns"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(fact_returns, {"created_at"})
 in
     #"Removed Audit Columns"
@@ -128,8 +120,7 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    fact_inventory = retailiq{[Name="fact_inventory"]}[Data],
+    fact_inventory = Source{[Schema="retailiq", Item="fact_inventory"]}[Data],
     #"Removed Audit Columns" = Table.RemoveColumns(fact_inventory, {"created_at"})
 in
     #"Removed Audit Columns"
@@ -141,7 +132,6 @@ in
 // ============================================================================
 let
     Source = PostgreSQL.Database(PGServer, PGDatabase),
-    retailiq = Source{[Schema="retailiq"]}[Data],
-    mv_customer_rfm = retailiq{[Name="mv_customer_rfm"]}[Data]
+    mv_customer_rfm = Value.NativeQuery(Source, "SELECT * FROM retailiq.mv_customer_rfm")
 in
     mv_customer_rfm

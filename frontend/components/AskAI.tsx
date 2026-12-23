@@ -62,7 +62,7 @@ export function AskAI() {
               {!answer && !loading && !error && (
                 <div className="flex flex-col gap-3">
                   <p className="text-sm text-muted">
-                    Ask a question about sales, products, or stores in plain English — it's
+                    Ask a question about sales, products, or stores in plain English — it&apos;s
                     answered by generating and running real SQL against the warehouse.
                   </p>
                   <div className="flex flex-col gap-2">
