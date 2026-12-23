@@ -1,11 +1,5 @@
 table _Measures
 	lineageTag: c5000000-0000-4000-8000-000000000001
-	// Disconnected "folder" table — hosts cross-cutting measures that don't
-	// naturally belong to a single fact table (time intelligence, customer
-	// counts spanning dim_customer/fact_sales, KPI targets). A common,
-	// deliberate Power BI pattern: keeps the field list from scattering
-	// unrelated measures across tables just because of where they happen to
-	// physically compute from.
 
 	measure 'Total Customers' = COUNTROWS ( dim_customer )
 		formatString: #,0
@@ -70,9 +64,9 @@ table _Measures
 	column Column1
 		dataType: string
 		isHidden
-		sourceColumn: Column1
-		summarizeBy: none
 		lineageTag: c5000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: Column1
 
 	partition _Measures = m
 		mode: import

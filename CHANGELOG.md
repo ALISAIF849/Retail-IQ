@@ -2,6 +2,39 @@
 
 All notable changes to RetailIQ are recorded here, one entry per sprint. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet cut version-numbered releases (see [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)), so entries are grouped by sprint instead.
 
+## Unreleased — Power BI project validated end to end, AI model fix
+
+Everything below was found by actually running the stack and opening the model in Power BI Desktop (2.160), not by reading the files.
+
+**Power BI (`dashboard/`)**
+
+- Added `dashboard/semantic_model/RetailIQ.pbip` and `RetailIQ.Report/`: the semantic model is now an openable Power BI Project with a four-page report (Executive, Sales, Customers, Inventory & Returns) loading live from the warehouse on `localhost:5433`. Headline numbers match the Next.js dashboard and the API ($447.59K revenue, 226 orders, 46.2% gross margin).
+- **Real bug found:** the TMDL files used `//` comments, which TMDL does not allow — the model could not be parsed at all. Removed.
+- **Real bug found:** the `PGServer` / `PGDatabase` parameters referenced a `Parameters` query group that was never declared in `model.tmdl`.
+- **Real bug found:** `dim_employee -> dim_store` made the `fact_sales -> dim_store` filter path ambiguous ("Issues were found" on open). That relationship is now inactive; store filtering goes through the direct fact-to-store relationships.
+- **Real bug found:** every Power Query source navigated schema and table in two steps (`Source{[Schema=...]}` then `{[Name=...]}`), which fails with "The key matched more than one row" — the PostgreSQL connector's navigator needs `[Schema=..., Item=...]` in one lookup. Fixed in all ten queries and in `power_query/source_queries.pq`.
+- **Real bug found:** the PostgreSQL connector does not list materialized views, so `mv_customer_rfm` could not be reached through the navigator. It now loads via `Value.NativeQuery` (one-time approval prompt in Desktop).
+- **Real bug found:** `Total Stock On Hand`, `Total Stock Value`, and `Products Below Reorder` summed every daily inventory snapshot, overstating stock roughly 80x ($63.96M shown vs. about $772K at the latest snapshot). All three are now pinned to the latest snapshot in the filter context (`fact_inventory.tmdl`, `dax/measures_library.dax`).
+- `dim_date` is now marked as a date table in the model itself (`dataCategory: Time`, `Date` as key) instead of relying on a manual UI step; the one-to-one `mv_customer_rfm <-> dim_customer` relationship is explicitly bidirectional.
+- On save, Power BI Desktop rewrote the TMDL in its own canonical form, converted the report to the PBIR folder format, and added its auto date/time tables (`LocalDateTable_*`, `DateTableTemplate_*`) — that accounts for most of the diff size.
+- `dashboard/SETUP.md` gained a validated quick-start section; `.gitignore` now excludes Power BI's per-user `.pbi/` cache folders.
+- Not built yet from the dashboard specs: drill-through, bookmarks, report-page tooltips, conditional formatting, and the Supplier and Finance pages. Prior-year comparisons are omitted because the sample data covers 2025 only.
+
+**CI (had never passed on `main`)**
+
+- **Real bug found:** on a clean database the ETL step crashed with `duplicate key value violates unique constraint "dim_product_sku_key"`. The seed file defined the 20 products as `PRD-001..020` while `etl/data/raw/products.csv` defines the same SKUs as `PRD-101..120`, so the ETL's upsert-on-`product_id` tried to insert a second row per SKU. Seed IDs are now `PRD-101..120`, so the ETL updates the seeded rows instead. Local dev databases never showed this because their seed rows had been renamed by hand.
+- **Real bug found:** `tests/test_settings.py` asserted on defaults without clearing the environment, so the variables CI exports for the whole job (`LOG_LEVEL`, `SECRET_KEY`, `POSTGRES_*`) failed two tests there that pass locally. An autouse fixture now clears them per test.
+- Verified by replaying the CI sequence (schema, ETL, analytics, pytest) against a fresh scratch database.
+
+**AI assistant**
+
+- **Real bug found:** every `/api/v1/assistant/ask` request returned `502` — Groq no longer serves `llama-3.3-70b-versatile` ("model does not exist or you do not have access to it"). Default `ai_model` switched to `openai/gpt-oss-120b` (`configs/settings.py`, `.env.example`, `tests/test_settings.py`, `README.md`); override with `AI_MODEL` as before. Verified live with three questions returning SQL, results, and insights.
+
+**Frontend**
+
+- Fixed an ESLint failure (`react/no-unescaped-entities`) in `frontend/components/AskAI.tsx`; `npm run lint` and `next build` pass.
+- Known issue, not fixed: `next dev` (Turbopack) crashed in a hot-reload loop on this Windows machine ("Next.js package not found"), leaving the page loading forever. The production build (`npm run build && npx next start`) works.
+
 ## Unreleased — AI assistant HTTP endpoint
 
 - Added `POST /api/v1/assistant/ask` (`api/routers/assistant.py`, `api/schemas/assistant.py`): wraps Sprint 8's `RetailIQAssistant` over HTTP — a plain-English question in, generated SQL + result + insight out. Nothing in `ai/` itself changed; the router is the only new code.

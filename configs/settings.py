@@ -100,7 +100,7 @@ class Settings(BaseSettings):
     # Configurable so a different Groq-hosted model can be swapped in
     # without touching code — that trade-off is the operator's call, not
     # something to hardcode here.
-    ai_model: str = "llama-3.3-70b-versatile"
+    ai_model: str = "openai/gpt-oss-120b"
     ai_max_tokens: int = 4096
 
     @model_validator(mode="after")

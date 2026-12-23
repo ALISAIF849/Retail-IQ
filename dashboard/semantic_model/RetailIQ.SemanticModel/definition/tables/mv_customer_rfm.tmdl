@@ -8,76 +8,93 @@ table mv_customer_rfm
 	column customer_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: customer_key
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: customer_key
 
 	column customer_id
 		dataType: string
-		sourceColumn: customer_id
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: customer_id
 
 	column customer_name
 		dataType: string
-		sourceColumn: customer_name
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: customer_name
 
 	column loyalty_tier
 		dataType: string
-		sourceColumn: loyalty_tier
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: loyalty_tier
 
 	column last_order_date
 		dataType: dateTime
 		formatString: Short Date
-		sourceColumn: last_order_date
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		variation Variation
+			isDefault
+			relationship: b2cb4966-d5a0-41aa-9ad8-69e541b35f1c
+			defaultHierarchy: LocalDateTable_04808755-fbbf-48b4-9611-2d04912949d0.'Date Hierarchy'
 
 	column recency_days
 		dataType: int64
 		formatString: 0
-		sourceColumn: recency_days
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000007
+		summarizeBy: sum
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
 
 	column frequency
 		dataType: int64
 		formatString: 0
-		sourceColumn: frequency
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000008
+		summarizeBy: sum
+		sourceColumn: frequency
+
+		annotation SummarizationSetBy = Automatic
 
 	column monetary
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: monetary
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-000000000009
+		summarizeBy: sum
+		sourceColumn: monetary
+
+		annotation SummarizationSetBy = Automatic
 
 	column recency_score
 		dataType: int64
 		formatString: 0
-		sourceColumn: recency_score
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-00000000000a
+		summarizeBy: sum
+		sourceColumn: recency_score
+
+		annotation SummarizationSetBy = Automatic
 
 	column frequency_score
 		dataType: int64
 		formatString: 0
-		sourceColumn: frequency_score
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-00000000000b
+		summarizeBy: sum
+		sourceColumn: frequency_score
+
+		annotation SummarizationSetBy = Automatic
 
 	column monetary_score
 		dataType: int64
 		formatString: 0
-		sourceColumn: monetary_score
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-00000000000c
+		summarizeBy: sum
+		sourceColumn: monetary_score
+
+		annotation SummarizationSetBy = Automatic
 
 	column 'RFM Segment' =
 			VAR r = mv_customer_rfm[recency_score]
@@ -94,21 +111,17 @@ table mv_customer_rfm
 					"Needs Attention"
 				)
 		dataType: string
-		summarizeBy: none
 		lineageTag: c4000000-0000-4000-8000-00000000000d
+		summarizeBy: none
+
 		annotation SummarizationSetBy = User
-		// Calculated column, not a measure — RFM Segment needs to be
-		// sliceable/groupable per customer (e.g. a bar chart of customer
-		// count by segment), which requires it to exist as a column value,
-		// not something only computable in a filtered aggregate context.
 
 	partition mv_customer_rfm = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					mv_customer_rfm = retailiq{[Name="mv_customer_rfm"]}[Data]
+					mv_customer_rfm = Value.NativeQuery(Source, "SELECT * FROM retailiq.mv_customer_rfm")
 				in
 					mv_customer_rfm
 

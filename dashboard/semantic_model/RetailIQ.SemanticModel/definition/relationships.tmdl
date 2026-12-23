@@ -1,15 +1,3 @@
-// Star schema relationships — every dimension is the "one" side, every fact
-// table the "many" side, single-direction filtering (dim -> fact), which is
-// the Power BI default and the correct choice here: it matches how the
-// warehouse itself is modeled (Sprint 2) and avoids the ambiguous-filter-
-// path problems bidirectional filtering causes once more than one fact
-// table is in the model.
-//
-// NOT modeled: dim_employee[manager_employee_key] -> dim_employee[employee_key]
-// (self-relationship) and fact_returns[original_sales_key] -> fact_sales[sales_key]
-// (fact-to-fact) — see dashboard/README.md for why both are deliberately
-// left out of the relationship graph rather than added and marked inactive.
-
 relationship rel-date-sales
 	fromColumn: fact_sales.date_key
 	toColumn: dim_date.date_key
@@ -31,6 +19,7 @@ relationship rel-customer-returns
 	toColumn: dim_customer.customer_key
 
 relationship rel-customer-rfm
+	crossFilteringBehavior: bothDirections
 	fromCardinality: one
 	fromColumn: mv_customer_rfm.customer_key
 	toColumn: dim_customer.customer_key
@@ -60,6 +49,7 @@ relationship rel-store-inventory
 	toColumn: dim_store.store_key
 
 relationship rel-store-employee
+	isActive: false
 	fromColumn: dim_employee.store_key
 	toColumn: dim_store.store_key
 
@@ -74,4 +64,39 @@ relationship rel-employee-sales
 relationship rel-employee-returns
 	fromColumn: fact_returns.employee_key
 	toColumn: dim_employee.employee_key
+
+relationship 256f706c-f6ba-45bf-8f11-fdf7845bd3e2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_customer.birth_date
+	toColumn: LocalDateTable_227ce126-d043-48b1-b575-9758879b445c.Date
+
+relationship 2c55e6d0-b6a5-46ec-bd80-aedc6e56baa8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_customer.registration_date
+	toColumn: LocalDateTable_f15b78f8-ad3d-4cf4-8ab4-74a70544b22f.Date
+
+relationship 039ca390-199a-4b98-a547-e8521f11c917
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_store.open_date
+	toColumn: LocalDateTable_78dfc733-7e15-4b05-8c9a-f1a3afef185f.Date
+
+relationship 38ebaea7-55d7-49e3-b9bd-fcfdf178bc71
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_store.close_date
+	toColumn: LocalDateTable_3d6dcca4-d50f-4fb1-9dcd-d7ee9d87deb9.Date
+
+relationship a3fc275f-89a8-4dea-b985-0432b77f094f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_employee.hire_date
+	toColumn: LocalDateTable_775d7e2b-d818-4c45-b8d0-d1ee50db5358.Date
+
+relationship 96965fef-b876-4c86-9a47-a1c4d81ff0cb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_employee.termination_date
+	toColumn: LocalDateTable_a31e5c8b-c250-40b7-a2e4-21b9ae9340c0.Date
+
+relationship b2cb4966-d5a0-41aa-9ad8-69e541b35f1c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mv_customer_rfm.last_order_date
+	toColumn: LocalDateTable_04808755-fbbf-48b4-9611-2d04912949d0.Date
 

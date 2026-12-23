@@ -4,98 +4,110 @@ table dim_employee
 	column employee_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: employee_key
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: employee_key
 
 	column employee_id
 		dataType: string
-		sourceColumn: employee_id
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: employee_id
 
 	column first_name
 		dataType: string
-		sourceColumn: first_name
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: first_name
 
 	column last_name
 		dataType: string
-		sourceColumn: last_name
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: last_name
 
 	column email
 		dataType: string
-		sourceColumn: email
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: email
 
 	column phone
 		dataType: string
-		sourceColumn: phone
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: phone
 
 	column job_title
 		dataType: string
-		sourceColumn: job_title
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: job_title
 
 	column department
 		dataType: string
-		sourceColumn: department
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: department
 
 	column store_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: store_key
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-00000000000a
+		summarizeBy: sum
+		sourceColumn: store_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column manager_employee_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: manager_employee_key
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-00000000000b
-		// Deliberately NOT modeled as a self-relationship — see
-		// dashboard/README.md. Use vw_employee_hierarchy (Sprint 4) directly
-		// if an org-chart visual is needed; it already flattens depth and
-		// management_chain, which is simpler and safer than a DAX PATH()
-		// parent-child hierarchy over a self-relationship.
+		summarizeBy: sum
+		sourceColumn: manager_employee_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column hire_date
 		dataType: dateTime
 		formatString: Short Date
-		sourceColumn: hire_date
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-00000000000c
+		summarizeBy: none
+		sourceColumn: hire_date
+
+		variation Variation
+			isDefault
+			relationship: a3fc275f-89a8-4dea-b985-0432b77f094f
+			defaultHierarchy: LocalDateTable_775d7e2b-d818-4c45-b8d0-d1ee50db5358.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column termination_date
 		dataType: dateTime
 		formatString: Short Date
-		sourceColumn: termination_date
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-00000000000d
+		summarizeBy: none
+		sourceColumn: termination_date
+
+		variation Variation
+			isDefault
+			relationship: 96965fef-b876-4c86-9a47-a1c4d81ff0cb
+			defaultHierarchy: LocalDateTable_a31e5c8b-c250-40b7-a2e4-21b9ae9340c0.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column is_active
 		dataType: boolean
-		sourceColumn: is_active
-		summarizeBy: none
 		lineageTag: b6000000-0000-4000-8000-00000000000e
+		summarizeBy: none
+		sourceColumn: is_active
 
 	partition dim_employee = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					dim_employee = retailiq{[Name="dim_employee"]}[Data],
+					dim_employee = Source{[Schema="retailiq", Item="dim_employee"]}[Data],
 					#"Removed Audit Columns" = Table.RemoveColumns(dim_employee, {"created_at"})
 				in
 					#"Removed Audit Columns"

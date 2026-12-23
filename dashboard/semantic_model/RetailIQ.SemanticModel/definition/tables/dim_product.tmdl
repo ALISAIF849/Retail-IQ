@@ -4,85 +4,84 @@ table dim_product
 	column product_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: product_key
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: product_key
 
 	column product_id
 		dataType: string
-		sourceColumn: product_id
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: product_id
 
 	column sku
 		dataType: string
-		sourceColumn: sku
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: sku
 
 	column product_name
 		dataType: string
-		sourceColumn: product_name
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: product_name
 
 	column category
 		dataType: string
-		sourceColumn: category
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: category
 
 	column subcategory
 		dataType: string
-		sourceColumn: subcategory
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: subcategory
 
 	column brand
 		dataType: string
-		sourceColumn: brand
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: brand
 
 	column unit_price
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: unit_price
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: unit_price
 
 	column unit_cost
 		dataType: double
 		formatString: \$#,0.00
-		sourceColumn: unit_cost
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-00000000000a
+		summarizeBy: none
+		sourceColumn: unit_cost
 
 	column size
 		dataType: string
-		sourceColumn: size
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-00000000000b
+		summarizeBy: none
+		sourceColumn: size
 
 	column color
 		dataType: string
-		sourceColumn: color
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-00000000000c
+		summarizeBy: none
+		sourceColumn: color
 
 	column is_active
 		dataType: boolean
-		sourceColumn: is_active
-		summarizeBy: none
 		lineageTag: b3000000-0000-4000-8000-00000000000d
+		summarizeBy: none
+		sourceColumn: is_active
 
 	partition dim_product = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					dim_product = retailiq{[Name="dim_product"]}[Data],
+					dim_product = Source{[Schema="retailiq", Item="dim_product"]}[Data],
 					#"Removed Audit Columns" = Table.RemoveColumns(dim_product, {"created_at", "updated_at"})
 				in
 					#"Removed Audit Columns"

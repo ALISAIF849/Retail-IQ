@@ -4,91 +4,104 @@ table dim_store
 	column store_key
 		dataType: int64
 		formatString: 0
-		sourceColumn: store_key
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: store_key
 
 	column store_id
 		dataType: string
-		sourceColumn: store_id
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: store_id
 
 	column store_name
 		dataType: string
-		sourceColumn: store_name
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: store_name
 
 	column store_type
 		dataType: string
-		sourceColumn: store_type
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: store_type
 
 	column address_line1
 		dataType: string
-		sourceColumn: address_line1
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: address_line1
 
 	column city
 		dataType: string
-		sourceColumn: city
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: city
 
 	column state
 		dataType: string
-		sourceColumn: state
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: state
 
 	column postal_code
 		dataType: string
-		sourceColumn: postal_code
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: postal_code
 
 	column country
 		dataType: string
-		sourceColumn: country
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-00000000000a
+		summarizeBy: none
+		sourceColumn: country
 
 	column region
 		dataType: string
-		sourceColumn: region
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-00000000000b
+		summarizeBy: none
+		sourceColumn: region
 
 	column open_date
 		dataType: dateTime
 		formatString: Short Date
-		sourceColumn: open_date
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-00000000000c
+		summarizeBy: none
+		sourceColumn: open_date
+
+		variation Variation
+			isDefault
+			relationship: 039ca390-199a-4b98-a547-e8521f11c917
+			defaultHierarchy: LocalDateTable_78dfc733-7e15-4b05-8c9a-f1a3afef185f.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column close_date
 		dataType: dateTime
 		formatString: Short Date
-		sourceColumn: close_date
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-00000000000d
+		summarizeBy: none
+		sourceColumn: close_date
+
+		variation Variation
+			isDefault
+			relationship: 38ebaea7-55d7-49e3-b9bd-fcfdf178bc71
+			defaultHierarchy: LocalDateTable_3d6dcca4-d50f-4fb1-9dcd-d7ee9d87deb9.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column is_active
 		dataType: boolean
-		sourceColumn: is_active
-		summarizeBy: none
 		lineageTag: b4000000-0000-4000-8000-00000000000e
+		summarizeBy: none
+		sourceColumn: is_active
 
 	partition dim_store = m
 		mode: import
 		source =
 				let
 					Source = PostgreSQL.Database(PGServer, PGDatabase),
-					retailiq = Source{[Schema="retailiq"]}[Data],
-					dim_store = retailiq{[Name="dim_store"]}[Data],
+					dim_store = Source{[Schema="retailiq", Item="dim_store"]}[Data],
 					#"Removed Audit Columns" = Table.RemoveColumns(dim_store, {"created_at"})
 				in
 					#"Removed Audit Columns"

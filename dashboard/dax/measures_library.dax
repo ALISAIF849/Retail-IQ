@@ -93,17 +93,34 @@ Net Revenue After Returns =
 // INVENTORY — home table: fact_inventory.
 // ============================================================================
 
+// fact_inventory is a daily SNAPSHOT table (one row per product/store/day), so
+// stock is semi-additive: summing across dates counts the same units once per
+// snapshot. All three measures below are pinned to the latest snapshot in the
+// current filter context. (Found by loading real data: a plain SUM showed
+// $63.96M of stock against a true latest-snapshot value of about $772K.)
+
 Total Stock On Hand =
-SUM ( fact_inventory[quantity_on_hand] )
+VAR LatestSnapshot = MAX ( fact_inventory[date_key] )
+RETURN
+    CALCULATE ( SUM ( fact_inventory[quantity_on_hand] ), fact_inventory[date_key] = LatestSnapshot )
 
 Total Stock Value =
-SUM ( fact_inventory[stock_value] )
+VAR LatestSnapshot = MAX ( fact_inventory[date_key] )
+RETURN
+    CALCULATE ( SUM ( fact_inventory[stock_value] ), fact_inventory[date_key] = LatestSnapshot )
 
 Products Below Reorder =
-CALCULATE (
-    DISTINCTCOUNT ( fact_inventory[product_key] ),
-    FILTER ( fact_inventory, fact_inventory[quantity_on_hand] < fact_inventory[reorder_level] )
-)
+VAR LatestSnapshot = MAX ( fact_inventory[date_key] )
+RETURN
+    CALCULATE (
+        DISTINCTCOUNT ( fact_inventory[product_key] ),
+        FILTER (
+            fact_inventory,
+            fact_inventory[date_key] = LatestSnapshot
+                && fact_inventory[quantity_on_hand] < fact_inventory[reorder_level]
+        )
+    )
+
 // FILTER(), not a direct boolean argument to CALCULATE — CALCULATE's
 // implicit-filter shorthand only works for column-to-CONSTANT comparisons;
 // comparing two columns of the same table needs an explicit FILTER() table
