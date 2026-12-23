@@ -88,6 +88,7 @@ curl -X POST http://localhost:8000/api/v1/assistant/ask \
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
+| `GET` | `/` | None | Redirects to `/docs` so the bare deployment URL isn't a 404. Not in the OpenAPI schema. |
 | `GET` | `/health` | None | Liveness check — `{"status": "ok"}`. No `/api/v1` prefix (used by Docker's `HEALTHCHECK` and orchestrators, not a business endpoint). |
 
 ## Error responses

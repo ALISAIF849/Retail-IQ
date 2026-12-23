@@ -14,7 +14,7 @@ import time
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from api.core.exceptions import (
     AuthenticationError,
@@ -135,6 +135,18 @@ app.include_router(customers.router, prefix=API_PREFIX)
 app.include_router(stores.router, prefix=API_PREFIX)
 app.include_router(reports.router, prefix=API_PREFIX)
 app.include_router(assistant.router, prefix=API_PREFIX)
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Send anyone who opens the bare deployment URL to the interactive docs.
+
+    Without this the root returned FastAPI's default ``{"detail": "Not
+    Found"}``, which reads as "the deployment is broken" to someone
+    following the repo's website link — every real route lives under
+    /api/v1, /health, or /docs.
+    """
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health", tags=["Health"], summary="Liveness check")

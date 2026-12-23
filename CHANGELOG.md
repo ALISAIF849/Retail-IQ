@@ -26,6 +26,10 @@ Everything below was found by actually running the stack and opening the model i
 - **Real bug found:** `tests/test_settings.py` asserted on defaults without clearing the environment, so the variables CI exports for the whole job (`LOG_LEVEL`, `SECRET_KEY`, `POSTGRES_*`) failed two tests there that pass locally. An autouse fixture now clears them per test.
 - Verified by replaying the CI sequence (schema, ETL, analytics, pytest) against a fresh scratch database.
 
+**API**
+
+- Opening the bare deployment URL (e.g. the repo's website link) returned `{"detail": "Not Found"}` because nothing was routed at `/`. `GET /` now redirects to `/docs`.
+
 **AI assistant**
 
 - **Real bug found:** every `/api/v1/assistant/ask` request returned `502` — Groq no longer serves `llama-3.3-70b-versatile` ("model does not exist or you do not have access to it"). Default `ai_model` switched to `openai/gpt-oss-120b` (`configs/settings.py`, `.env.example`, `tests/test_settings.py`, `README.md`); override with `AI_MODEL` as before. Verified live with three questions returning SQL, results, and insights.
