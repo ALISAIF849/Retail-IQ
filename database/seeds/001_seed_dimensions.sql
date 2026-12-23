@@ -77,26 +77,26 @@ ON CONFLICT (supplier_id) DO NOTHING;
 -- dim_product: 20 products across 6 categories
 -- ============================================================================
 INSERT INTO dim_product (product_id, sku, product_name, category, subcategory, brand, unit_price, unit_cost, size, color) VALUES
-    ('PRD-001', 'APP-TS-BLK-M',  'Classic Cotton T-Shirt',       'Apparel',     'T-Shirts',    'UrbanThread', 599.00,  240.00, 'M',  'Black'),
-    ('PRD-002', 'APP-TS-WHT-L',  'Classic Cotton T-Shirt',       'Apparel',     'T-Shirts',    'UrbanThread', 599.00,  240.00, 'L',  'White'),
-    ('PRD-003', 'APP-JN-BLU-32', 'Slim Fit Denim Jeans',         'Apparel',     'Jeans',       'UrbanThread', 1899.00, 820.00, '32', 'Blue'),
-    ('PRD-004', 'APP-JK-BLK-M',  'Windproof Zip Jacket',         'Apparel',     'Jackets',     'Himalayan',   2499.00, 1100.00,'M',  'Black'),
-    ('PRD-005', 'ELE-EB-BLK',    'Wireless Earbuds Pro',         'Electronics', 'Audio',       'Northline',   3499.00, 1900.00, NULL, 'Black'),
-    ('PRD-006', 'ELE-PB-10K',    'Power Bank 10000mAh',          'Electronics', 'Accessories', 'Northline',   1299.00, 650.00,  NULL, 'Grey'),
-    ('PRD-007', 'ELE-SW-BLK',    'Smartwatch Series 3',          'Electronics', 'Wearables',   'Northline',   5999.00, 3200.00, NULL, 'Black'),
-    ('PRD-008', 'FTW-SN-WHT-9',  'Everyday Sneakers',            'Footwear',    'Sneakers',    'Deccan',      2199.00, 980.00,  '9',  'White'),
-    ('PRD-009', 'FTW-SN-BLK-8',  'Everyday Sneakers',            'Footwear',    'Sneakers',    'Deccan',      2199.00, 980.00,  '8',  'Black'),
-    ('PRD-010', 'FTW-SD-TAN-9',  'Leather Sandals',              'Footwear',    'Sandals',     'Deccan',      1499.00, 620.00,  '9',  'Tan'),
-    ('PRD-011', 'HOM-CW-SS-24',  'Stainless Steel Cookware Set', 'Home',        'Kitchenware', 'Metro',       3299.00, 1750.00, '24pc', NULL),
-    ('PRD-012', 'HOM-BD-DBL',    'Cotton Bedsheet Set (Double)', 'Home',        'Bedding',     'Coastal',     1799.00, 780.00, 'Double', 'Blue'),
-    ('PRD-013', 'HOM-CT-4PC',    'Ceramic Dinner Set 4pc',       'Home',        'Dinnerware',  'Coastal',     1999.00, 900.00, '4pc',  'White'),
-    ('PRD-014', 'BTY-FW-100',    'Herbal Face Wash 100ml',       'Beauty',      'Skincare',    'Sunrise',     249.00,  95.00,  '100ml', NULL),
-    ('PRD-015', 'BTY-SH-200',    'Argan Oil Shampoo 200ml',      'Beauty',      'Haircare',    'Sunrise',     349.00,  140.00, '200ml', NULL),
-    ('PRD-016', 'BTY-LP-SET',    'Matte Lipstick Set (3pc)',     'Beauty',      'Makeup',      'Sunrise',     799.00,  310.00, '3pc',  NULL),
-    ('PRD-017', 'TOY-BLK-100',   'Building Blocks Set 100pc',    'Toys',        'Construction','Bharat',      899.00,  380.00, '100pc', NULL),
-    ('PRD-018', 'TOY-RC-CAR',    'Remote Control Car',           'Toys',        'Vehicles',    'Bharat',      1499.00, 640.00, NULL,   'Red'),
-    ('PRD-019', 'TOY-PZL-500',   'Jigsaw Puzzle 500pc',          'Toys',        'Puzzles',     'Bharat',      499.00,  190.00, '500pc', NULL),
-    ('PRD-020', 'APP-SC-GRN-FR', 'Winter Scarf',                 'Apparel',     'Accessories', 'Himalayan',   699.00,  260.00, 'Free', 'Green')
+    ('PRD-101', 'APP-TS-BLK-M',  'Classic Cotton T-Shirt',       'Apparel',     'T-Shirts',    'UrbanThread', 599.00,  240.00, 'M',  'Black'),
+    ('PRD-102', 'APP-TS-WHT-L',  'Classic Cotton T-Shirt',       'Apparel',     'T-Shirts',    'UrbanThread', 599.00,  240.00, 'L',  'White'),
+    ('PRD-103', 'APP-JN-BLU-32', 'Slim Fit Denim Jeans',         'Apparel',     'Jeans',       'UrbanThread', 1899.00, 820.00, '32', 'Blue'),
+    ('PRD-104', 'APP-JK-BLK-M',  'Windproof Zip Jacket',         'Apparel',     'Jackets',     'Himalayan',   2499.00, 1100.00,'M',  'Black'),
+    ('PRD-105', 'ELE-EB-BLK',    'Wireless Earbuds Pro',         'Electronics', 'Audio',       'Northline',   3499.00, 1900.00, NULL, 'Black'),
+    ('PRD-106', 'ELE-PB-10K',    'Power Bank 10000mAh',          'Electronics', 'Accessories', 'Northline',   1299.00, 650.00,  NULL, 'Grey'),
+    ('PRD-107', 'ELE-SW-BLK',    'Smartwatch Series 3',          'Electronics', 'Wearables',   'Northline',   5999.00, 3200.00, NULL, 'Black'),
+    ('PRD-108', 'FTW-SN-WHT-9',  'Everyday Sneakers',            'Footwear',    'Sneakers',    'Deccan',      2199.00, 980.00,  '9',  'White'),
+    ('PRD-109', 'FTW-SN-BLK-8',  'Everyday Sneakers',            'Footwear',    'Sneakers',    'Deccan',      2199.00, 980.00,  '8',  'Black'),
+    ('PRD-110', 'FTW-SD-TAN-9',  'Leather Sandals',              'Footwear',    'Sandals',     'Deccan',      1499.00, 620.00,  '9',  'Tan'),
+    ('PRD-111', 'HOM-CW-SS-24',  'Stainless Steel Cookware Set', 'Home',        'Kitchenware', 'Metro',       3299.00, 1750.00, '24pc', NULL),
+    ('PRD-112', 'HOM-BD-DBL',    'Cotton Bedsheet Set (Double)', 'Home',        'Bedding',     'Coastal',     1799.00, 780.00, 'Double', 'Blue'),
+    ('PRD-113', 'HOM-CT-4PC',    'Ceramic Dinner Set 4pc',       'Home',        'Dinnerware',  'Coastal',     1999.00, 900.00, '4pc',  'White'),
+    ('PRD-114', 'BTY-FW-100',    'Herbal Face Wash 100ml',       'Beauty',      'Skincare',    'Sunrise',     249.00,  95.00,  '100ml', NULL),
+    ('PRD-115', 'BTY-SH-200',    'Argan Oil Shampoo 200ml',      'Beauty',      'Haircare',    'Sunrise',     349.00,  140.00, '200ml', NULL),
+    ('PRD-116', 'BTY-LP-SET',    'Matte Lipstick Set (3pc)',     'Beauty',      'Makeup',      'Sunrise',     799.00,  310.00, '3pc',  NULL),
+    ('PRD-117', 'TOY-BLK-100',   'Building Blocks Set 100pc',    'Toys',        'Construction','Bharat',      899.00,  380.00, '100pc', NULL),
+    ('PRD-118', 'TOY-RC-CAR',    'Remote Control Car',           'Toys',        'Vehicles',    'Bharat',      1499.00, 640.00, NULL,   'Red'),
+    ('PRD-119', 'TOY-PZL-500',   'Jigsaw Puzzle 500pc',          'Toys',        'Puzzles',     'Bharat',      499.00,  190.00, '500pc', NULL),
+    ('PRD-120', 'APP-SC-GRN-FR', 'Winter Scarf',                 'Apparel',     'Accessories', 'Himalayan',   699.00,  260.00, 'Free', 'Green')
 ON CONFLICT (product_id) DO NOTHING;
 
 -- ============================================================================

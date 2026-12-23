@@ -11,6 +11,38 @@ from pydantic import ValidationError
 from configs.settings import Settings, get_settings
 
 
+@pytest.fixture(autouse=True)
+def _clean_settings_env(monkeypatch):
+    """Start every test here from a clean environment.
+
+    These tests assert on *defaults* and on specific overrides, so any
+    ambient variable leaks straight into the result. CI exports several for
+    the whole job (LOG_LEVEL, SECRET_KEY, POSTGRES_* — see
+    .github/workflows/ci.yml), which made tests pass locally and fail there.
+    Each test still sets whatever it needs via ``monkeypatch.setenv``.
+    """
+    for var in (
+        "APP_NAME",
+        "ENVIRONMENT",
+        "LOG_LEVEL",
+        "SECRET_KEY",
+        "JWT_ALGORITHM",
+        "ACCESS_TOKEN_EXPIRE_MINUTES",
+        "POSTGRES_HOST",
+        "POSTGRES_PORT",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_DB",
+        "POSTGRES_SSLMODE",
+        "DATABASE_URL",
+        "GROQ_API_KEY",
+        "AI_MODEL",
+        "AI_MAX_TOKENS",
+        "CORS_ALLOWED_ORIGINS",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+
 def test_defaults_load_without_env_file(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)  # no .env file present here
     settings = Settings(_env_file=None)

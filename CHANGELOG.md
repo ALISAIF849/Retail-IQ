@@ -20,6 +20,12 @@ Everything below was found by actually running the stack and opening the model i
 - `dashboard/SETUP.md` gained a validated quick-start section; `.gitignore` now excludes Power BI's per-user `.pbi/` cache folders.
 - Not built yet from the dashboard specs: drill-through, bookmarks, report-page tooltips, conditional formatting, and the Supplier and Finance pages. Prior-year comparisons are omitted because the sample data covers 2025 only.
 
+**CI (had never passed on `main`)**
+
+- **Real bug found:** on a clean database the ETL step crashed with `duplicate key value violates unique constraint "dim_product_sku_key"`. The seed file defined the 20 products as `PRD-001..020` while `etl/data/raw/products.csv` defines the same SKUs as `PRD-101..120`, so the ETL's upsert-on-`product_id` tried to insert a second row per SKU. Seed IDs are now `PRD-101..120`, so the ETL updates the seeded rows instead. Local dev databases never showed this because their seed rows had been renamed by hand.
+- **Real bug found:** `tests/test_settings.py` asserted on defaults without clearing the environment, so the variables CI exports for the whole job (`LOG_LEVEL`, `SECRET_KEY`, `POSTGRES_*`) failed two tests there that pass locally. An autouse fixture now clears them per test.
+- Verified by replaying the CI sequence (schema, ETL, analytics, pytest) against a fresh scratch database.
+
 **AI assistant**
 
 - **Real bug found:** every `/api/v1/assistant/ask` request returned `502` — Groq no longer serves `llama-3.3-70b-versatile` ("model does not exist or you do not have access to it"). Default `ai_model` switched to `openai/gpt-oss-120b` (`configs/settings.py`, `.env.example`, `tests/test_settings.py`, `README.md`); override with `AI_MODEL` as before. Verified live with three questions returning SQL, results, and insights.
